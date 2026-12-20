@@ -1,0 +1,19 @@
+{
+  "name": "tah-po-tahu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.js",
+    "dev": "node build.js --serve",
+    "format": "prettier --write src tests build.js package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3"
+  }
+}

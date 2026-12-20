@@ -1,0 +1,42 @@
+export const pll = Object.freeze({
+  Ua: "M2 U M U2 M' U M2",
+  Ub: "M2 U' M U2 M' U' M2",
+  H: "M2 U' M2 U2 M2 U' M2",
+  Z: "M2 U' M2 U' M' U2 M2 U2 M' U2",
+  Aa: "x R' U R' D2 R U' R' D2 R2 x'",
+  Ab: "x R2 D2 R U R' D2 R U' R x'",
+  E: "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
+  T: "R U R' U' R' F R2 U' R' U' R U R' F'",
+  Ja: "L' U' L F L' U' L U L F' L2 U L",
+  Jb: "R U R' F' R U R' U' R' F R2 U' R' U'",
+  Ra: "R U R' F' R U2 R' U2 R' F R U R U2 R'",
+  Rb: "R' U2 R U2 R' F R U R' U' R' F' R2",
+  F: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+  Y: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+  V: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
+  Na: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
+  Nb: "R' U L' U2 R U' L R' U L' U2 R U' L",
+  Ga: "R2 U R' U R' U' R U' R2 D U' R' U R D'",
+  Gb: "R' U' R U D' R2 U R' U R U' R U' R2 D",
+  Gc: "R2 F2 R U2 R U2 R' F R U R' U' R' F R2",
+  Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
+});
+// IDs are independent of labels. Never add user input to the built-in sets.
+export const sets = [{ id: "pll", label: "PLL", cases: pll }];
+export function createCatalog(groups = sets) {
+  const entries = new Map();
+  for (const group of groups) {
+    for (const [name, algorithm] of Object.entries(group.cases)) {
+      const id = group.id + "/" + name;
+      if (entries.has(id)) throw Error("Duplicate case " + id);
+      entries.set(id, {
+        id,
+        group: group.id,
+        name,
+        label: group.id === "pll" ? name + " perm" : name,
+        algorithm,
+      });
+    }
+  }
+  return entries;
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="cs">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tah po tahu · PLL</title>
+  <link rel="stylesheet" href="base.css" /><link
+    rel="stylesheet"
+    href="guide.css"
+  />
+  <main>
+    <header>
+      <i><b></b><b></b><b></b><b></b></i>Tah po tahu<button id="edit">
+        + Vlastní algoritmus
+      </button>
+    </header>
+    <article>
+      <section>
+        <div class="row topbar">
+          <h1 id="name"></h1>
+          <select id="pick" aria-label="Vybrat PLL"></select
+          ><button id="guideToggle" aria-pressed="true" class="active">
+            Fingertricky</button
+          ><button id="home" aria-label="Výchozí pohled" title="Výchozí pohled">
+            Výchozí pohled
+          </button>
+        </div>
+        <canvas id="cube" aria-label="Otočná 3D kostka"></canvas>
+        <div id="drag">Tažením otočíš pohled</div>
+        <div id="coach">
+          <div id="contact">
+            <span id="angle"></span><span id="edge"></span
+            ><canvas
+              id="mini"
+              width="216"
+              height="216"
+              aria-label="Detail pohybu, zelená tečka označuje kontakt"
+            ></canvas>
+          </div>
+          <div id="coachCopy">
+            <div id="guideTitle">
+              <span id="code"></span><strong id="finger"></strong>
+            </div>
+            <span id="stroke"></span>
+            <p id="action"></p>
+            <span id="extra"></span><button id="zoom">Pohled na tah</button>
+          </div>
+        </div>
+        <div class="row">
+          <small id="count"></small
+          ><label
+            >Rychlost
+            <select id="speed">
+              <option value=".25">0,25×</option>
+              <option value=".5" selected>0,5×</option>
+              <option value=".75">0,75×</option>
+              <option value="1">1×</option>
+              <option value="1.5">1,5×</option>
+              <option value="2">2×</option>
+            </select></label
+          >
+        </div>
+        <input
+          type="range"
+          id="bar"
+          min="0"
+          value="0"
+          aria-label="Pozice v algoritmu"
+        />
+        <nav>
+          <button id="reset" title="Na začátek"></button
+          ><button id="prev" title="Předchozí tah"></button
+          ><button id="play" class="primary" title="Přehrát"></button
+          ><button id="next" title="Další tah"></button
+          ><button id="loop" title="Opakovat" aria-pressed="false"></button>
+        </nav>
+        <div id="mobileNote" hidden></div>
+        <div class="row settings">
+          <label><input id="show" type="checkbox" checked />Zobrazit tahy</label
+          ><label><input id="pair" type="checkbox" />Zvýraznit F2L pár</label>
+        </div>
+        <div id="moves"></div>
+      </section>
+      <aside>
+        <h2>PLL algoritmy</h2>
+        <div id="cases"></div>
+        <div id="notes">
+          <h3>Doporučený úchop</h3>
+          <p id="advice"></p>
+          <a id="source" target="_blank" rel="noopener noreferrer"></a>
+          <p class="explain">
+            Zelený bod označuje dílek, za který zabereš. U zápěstí sleduj hranu
+            u palce. Šipka ukazuje směr.
+          </p>
+          <p class="caution">
+            Prstoklad je návrh. S videem se nemusí shodovat u každého tahu.
+          </p>
+          <details>
+            <summary>Jak číst návod a zdroje</summary>
+            <p id="sourceInfo"></p>
+            <p id="evidence"></p>
+            <a id="more" target="_blank" rel="noopener"></a>
+            <p>
+              Začni s palci vpředu a prsty vzadu, pokud první tah neuvádí jiný
+              úchop. Při otáčení vršku uvolni prsty z horní vrstvy. Při přehmatu
+              nech kostku stát a přesuň palec. U půlotáčky můžeš zvolit oba
+              směry.
+            </p>
+            <p>
+              Detail ukazuje vrstvu přímo z uvedené strany. V pohledu zespodu je
+              přední strana nahoře. Zprava je přední strana vlevo. U M je šedá
+              mřížka průřez středem.
+            </p>
+            <a
+              target="_blank"
+              rel="noopener"
+              href="https://speedcubeshop.com/a/blog/sub-1-minute-on-3x3"
+              >SpeedCubeShop · základní prstoklad</a
+            >
+            <a
+              target="_blank"
+              rel="noopener"
+              href="https://www.youtube.com/watch?v=rzvW3dI03ws"
+              >Alexander Lau · úchop a dvojité tahy</a
+            >
+            <a
+              target="_blank"
+              rel="noopener"
+              href="https://cubefreak.net/speed/cfop/pll.php"
+              >CubeFreak · poznámky k PLL</a
+            >
+            <a
+              target="_blank"
+              rel="noopener"
+              href="https://www.speedsolving.com/threads/finger-tricks-discussion-and-help.5248/page-26"
+              >SpeedSolving · prsty u M a M′</a
+            >
+          </details>
+        </div>
+        <label for="slot">Sledovaný pár</label
+        ><select id="slot">
+          <option value="1,1">Pravý přední</option>
+          <option value="1,-1" selected>Pravý zadní</option>
+          <option value="-1,1">Levý přední</option>
+          <option value="-1,-1">Levý zadní</option>
+        </select>
+        <p>
+          Začni žlutou nahoru a zelenou k sobě. Při zvýraznění zůstanou v barvě
+          jen vybraný roh a hrana.
+        </p>
+        <p>Ťuknutím na tah se vrátíš těsně před něj.</p>
+      </aside>
+    </article>
+  </main>
+  <dialog id="editor">
+    <h2>Vlastní algoritmus</h2>
+    <textarea
+      id="notation"
+      maxlength="4096"
+      rows="4"
+      aria-label="Tahy algoritmu"
+      spellcheck="false"
+    ></textarea>
+    <p>
+      Kostka začne ve stavu, který tvoje tahy vyřeší. Můžeš použít i široké
+      tahy, rotace a opakování jako (R U R' U')2.
+    </p>
+    <p id="err" role="alert"></p>
+    <div class="row">
+      <button id="cancel">Zrušit</button
+      ><button class="primary" id="load">Načíst</button>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+</html>
