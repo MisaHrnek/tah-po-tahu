@@ -1,25 +1,40 @@
 import { move, rot } from "./cube.js";
-import { faceViews, turnPhase, drawContact } from "./guide.js";
 import { $, palette } from "./ui.js";
-export function paint({
-  cv,
-  ctx,
-  ts,
-  states,
-  pos,
-  plan,
-  guideOn,
-  closeView,
-  yaw,
-  pitch,
-  selected,
-}) {
+
+// Top view of a PLL case. The four strips show the actual side stickers.
+export function paintPreview(canvas, state) {
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  function sticker(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 2);
+    ctx.fill();
+  }
+  for (const piece of state) {
+    const [x, y, z] = piece.p;
+    if (y !== 1) continue;
+    const cx = 48 + 23 * x,
+      cy = 48 + 23 * z;
+    sticker(cx, cy, 20, 20, "#b8bec7");
+    for (const axis of [0, 2]) {
+      const sign = piece.p[axis];
+      if (!sign) continue;
+      const original = piece.basis.findIndex((v) => v[axis] !== 0);
+      const color = palette[original][piece.home[original] === 1 ? 1 : 0];
+      if (axis === 0) sticker(48 + sign * 42, cy, 10, 20, color);
+      else sticker(cx, 48 + sign * 42, 20, 10, color);
+    }
+  }
+}
+
+export function paint({ cv, ctx, ts, states, pos, yaw, pitch }) {
   const showPair = $("pair").checked,
     slot = $("slot").value;
   let w = cv.clientWidth,
     h = cv.clientHeight,
     r = Math.min(devicePixelRatio, 2),
-    scale = Math.min(w, h) * 0.177;
+    scale = Math.min(w, h) * 0.17;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
     cv.width = Math.round(w * r);
     cv.height = Math.round(h * r);
@@ -28,13 +43,10 @@ export function paint({
   ctx.clearRect(0, 0, w, h);
   let i = Math.floor(pos),
     f = pos - i,
-    d = plan[i],
-    phase = turnPhase(f, d, guideOn);
-  let s = f ? move(states[i], guideOn ? d.anim : ts[i], phase) : states[i],
+    phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
+  let s = f ? move(states[i], ts[i], phase) : states[i],
     faces = [];
-  let [az, el] =
-    guideOn && closeView && d?.side ? faceViews[d.side].slice(4) : [yaw, pitch];
-  let view = (v) => rot(rot(v, 1, az), 0, el);
+  let view = (v) => rot(rot(v, 1, yaw), 0, pitch);
   for (let o of s) {
     let p = view(o.p),
       b = o.basis.map(view),
@@ -84,6 +96,4 @@ export function paint({
     }
     ctx.restore();
   }
-  if (guideOn && d?.side)
-    drawContact(d, f, phase, view, scale, w, h, r, ctx, states, selected);
 }

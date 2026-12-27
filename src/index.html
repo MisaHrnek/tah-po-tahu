@@ -1,175 +1,253 @@
 <!doctype html>
 <html lang="cs">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Tah po tahu · PLL</title>
-  <link rel="stylesheet" href="base.css" /><link
-    rel="stylesheet"
-    href="guide.css"
-  />
-  <main>
-    <header>
-      <i><b></b><b></b><b></b><b></b></i>Tah po tahu<button id="edit">
-        + Vlastní algoritmus
-      </button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101113" />
+    <title>Tah po tahu</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="training.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="logo" viewBox="0 0 36 38" stroke="none" fill="currentColor">
+        <path
+          d="M2 9 10 4.5 17 8.5 9 13ZM12 3.5 18 0 25 4 19 7.5ZM11 14 19 9.5 26 13.5 18 18ZM21 8.5 27 5 34 9 28 12.5Z"
+        />
+        <path
+          d="M1 11 8 15 8 23 1 19ZM10 16 17 20 17 28 10 24ZM1 21.3 8 25.3 8 32.5 1 28.5ZM10 26.3 17 30.3 17 37.5 10 33.5Z"
+          opacity=".68"
+        />
+        <path
+          d="M19 20 26 16 26 24 19 28ZM28 15 35 11 35 19 28 23ZM19 30.3 26 26.3 26 33.5 19 37.5ZM28 25.3 35 21.3 35 28.5 28 32.5Z"
+          fill="#f3f6eb"
+        />
+      </symbol>
+      <symbol id="house" viewBox="0 0 24 24">
+        <path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z" />
+      </symbol>
+      <symbol id="layers" viewBox="0 0 24 24">
+        <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
+      </symbol>
+      <symbol id="cross" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M6 18 18 6" />
+      </symbol>
+      <symbol id="dropdown" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+    </svg>
+
+    <header class="top">
+      <div class="top-inner">
+        <button
+          id="openMenu"
+          class="icon"
+          aria-label="Otevřít nabídku"
+          aria-controls="menu"
+          aria-haspopup="dialog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5.5h18M3 12h18M3 18.5h18" />
+          </svg>
+        </button>
+        <a class="brand" href="#domu"
+          ><svg aria-hidden="true"><use href="#logo" /></svg>Tah po tahu</a
+        >
+        <nav class="shortcuts" aria-label="Rychlá navigace">
+          <a href="#domu"
+            ><svg aria-hidden="true"><use href="#house" /></svg>Domů</a
+          >
+          <a href="#algoritmy"
+            ><svg aria-hidden="true"><use href="#layers" /></svg
+            ><span class="long">Učení algoritmů</span
+            ><span class="short">Algoritmy</span></a
+          >
+        </nav>
+      </div>
     </header>
-    <article>
-      <section>
-        <div class="row topbar">
-          <h1 id="name"></h1>
-          <select id="pick" aria-label="Vybrat PLL"></select
-          ><button id="guideToggle" aria-pressed="true" class="active">
-            Fingertricky</button
-          ><button id="home" aria-label="Výchozí pohled" title="Výchozí pohled">
-            Výchozí pohled
+
+    <dialog id="menu" aria-label="Hlavní nabídka">
+      <div class="menu-heading">
+        <span class="brand"
+          ><svg aria-hidden="true"><use href="#logo" /></svg>Tah po tahu</span
+        >
+        <button
+          id="closeMenu"
+          class="icon"
+          aria-label="Zavřít nabídku"
+          autofocus
+        >
+          <svg aria-hidden="true"><use href="#cross" /></svg>
+        </button>
+      </div>
+      <nav aria-label="Hlavní navigace">
+        <a href="#domu"
+          ><svg aria-hidden="true"><use href="#house" /></svg>Domů</a
+        >
+        <a href="#algoritmy"
+          ><svg aria-hidden="true"><use href="#layers" /></svg>Učení
+          algoritmů</a
+        >
+      </nav>
+    </dialog>
+
+    <main>
+      <section id="landing" aria-label="Domů" tabindex="-1" hidden>
+        <div class="placeholder">
+          <div class="dial" aria-hidden="true"></div>
+          <div class="digits" aria-hidden="true">
+            <i></i><i></i><b></b><i></i><i></i>
+          </div>
+          <h1>Časovač <span>Připravujeme</span></h1>
+        </div>
+      </section>
+
+      <section id="training" aria-labelledby="heading" tabindex="-1" hidden>
+        <div class="training-heading">
+          <h1 id="heading">Učení algoritmů</h1>
+          <button id="edit" class="secondary" aria-label="Vlastní algoritmus">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Vlastní<span class="long"> algoritmus</span></span>
           </button>
         </div>
-        <canvas id="cube" aria-label="Otočná 3D kostka"></canvas>
-        <div id="drag">Tažením otočíš pohled</div>
-        <div id="coach">
-          <div id="contact">
-            <span id="angle"></span><span id="edge"></span
-            ><canvas
-              id="mini"
-              width="216"
-              height="216"
-              aria-label="Detail pohybu, zelená tečka označuje kontakt"
-            ></canvas>
-          </div>
-          <div id="coachCopy">
-            <div id="guideTitle">
-              <span id="code"></span><strong id="finger"></strong>
+        <div class="workspace">
+          <aside class="library panel" aria-label="Výběr algoritmu">
+            <div class="sets">
+              <div class="set-active">
+                <span>PLL</span><span id="total"></span>
+                <label class="picker">
+                  <select id="pick" aria-label="Vybrat algoritmus"></select>
+                  <svg aria-hidden="true"><use href="#dropdown" /></svg>
+                </label>
+              </div>
+              <button
+                disabled
+                title="Připravujeme"
+                aria-label="OLL – připravujeme"
+              >
+                OLL
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                </svg>
+              </button>
             </div>
-            <span id="stroke"></span>
-            <p id="action"></p>
-            <span id="extra"></span><button id="zoom">Pohled na tah</button>
+            <div id="cases"></div>
+          </aside>
+
+          <article class="player panel" aria-label="Přehrávač algoritmu">
+            <div class="stage">
+              <div class="stage-heading">
+                <div>
+                  <h2 id="name"></h2>
+                  <span id="count"></span>
+                </div>
+                <button
+                  id="home"
+                  class="icon"
+                  aria-label="Výchozí pohled"
+                  title="Výchozí pohled"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 4v6h6M3.3 10a9 9 0 1 1 2.2 8.1" />
+                  </svg>
+                </button>
+              </div>
+              <div class="viewport">
+                <canvas id="cube" aria-label="Otočná 3D kostka"></canvas>
+              </div>
+              <div class="hint">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="m3 8 3-3M3 8l3 3M21 8l-3-3M21 8l-3 3M3 8h6m6 0h6M9 15V8a2 2 0 0 1 4 0v4l5 1a2 2 0 0 1 1.5 2.5L18 21h-8l-5-6a1.7 1.7 0 0 1 2.4-2.4L9 14"
+                  />
+                </svg>
+                Tažením otočíš kostku
+              </div>
+            </div>
+            <div class="playback">
+              <input
+                type="range"
+                id="bar"
+                min="0"
+                value="0"
+                aria-label="Pozice v algoritmu"
+              />
+              <div class="controls">
+                <label class="speed">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.4 18a10 10 0 1 1 17.2 0M12 14l5-6" />
+                    <circle cx="12" cy="14" r="1" />
+                  </svg>
+                  <select id="speed" aria-label="Rychlost přehrávání">
+                    <option value=".25">0,25×</option>
+                    <option value=".5" selected>0,5×</option>
+                    <option value=".75">0,75×</option>
+                    <option value="1">1×</option>
+                    <option value="1.5">1,5×</option>
+                    <option value="2">2×</option>
+                  </select>
+                  <svg aria-hidden="true"><use href="#dropdown" /></svg>
+                </label>
+                <div class="transport" role="group" aria-label="Přehrávání">
+                  <button id="reset" title="Na začátek"></button>
+                  <button id="prev" title="Předchozí tah"></button>
+                  <button id="play" title="Přehrát"></button>
+                  <button id="next" title="Další tah"></button>
+                  <button
+                    id="loop"
+                    title="Opakovat"
+                    aria-pressed="false"
+                  ></button>
+                </div>
+                <label class="toggle notation"
+                  >Zápis<input type="checkbox" id="show" checked
+                /></label>
+              </div>
+              <div id="moves" role="group" aria-label="Tahy algoritmu"></div>
+            </div>
+          </article>
+
+          <div class="pair panel">
+            <label class="toggle"
+              ><input id="pair" type="checkbox" />Zvýraznit F2L pár</label
+            >
+            <label class="slot">
+              <select id="slot" aria-label="Sledovaný F2L pár">
+                <option value="1,1">Pravý přední</option>
+                <option value="1,-1" selected>Pravý zadní</option>
+                <option value="-1,1">Levý přední</option>
+                <option value="-1,-1">Levý zadní</option>
+              </select>
+              <svg aria-hidden="true"><use href="#dropdown" /></svg>
+            </label>
           </div>
         </div>
-        <div class="row">
-          <small id="count"></small
-          ><label
-            >Rychlost
-            <select id="speed">
-              <option value=".25">0,25×</option>
-              <option value=".5" selected>0,5×</option>
-              <option value=".75">0,75×</option>
-              <option value="1">1×</option>
-              <option value="1.5">1,5×</option>
-              <option value="2">2×</option>
-            </select></label
-          >
-        </div>
-        <input
-          type="range"
-          id="bar"
-          min="0"
-          value="0"
-          aria-label="Pozice v algoritmu"
-        />
-        <nav>
-          <button id="reset" title="Na začátek"></button
-          ><button id="prev" title="Předchozí tah"></button
-          ><button id="play" class="primary" title="Přehrát"></button
-          ><button id="next" title="Další tah"></button
-          ><button id="loop" title="Opakovat" aria-pressed="false"></button>
-        </nav>
-        <div id="mobileNote" hidden></div>
-        <div class="row settings">
-          <label><input id="show" type="checkbox" checked />Zobrazit tahy</label
-          ><label><input id="pair" type="checkbox" />Zvýraznit F2L pár</label>
-        </div>
-        <div id="moves"></div>
       </section>
-      <aside>
-        <h2>PLL algoritmy</h2>
-        <div id="cases"></div>
-        <div id="notes">
-          <h3>Doporučený úchop</h3>
-          <p id="advice"></p>
-          <a id="source" target="_blank" rel="noopener noreferrer"></a>
-          <p class="explain">
-            Zelený bod označuje dílek, za který zabereš. U zápěstí sleduj hranu
-            u palce. Šipka ukazuje směr.
-          </p>
-          <p class="caution">
-            Prstoklad je návrh. S videem se nemusí shodovat u každého tahu.
-          </p>
-          <details>
-            <summary>Jak číst návod a zdroje</summary>
-            <p id="sourceInfo"></p>
-            <p id="evidence"></p>
-            <a id="more" target="_blank" rel="noopener"></a>
-            <p>
-              Začni s palci vpředu a prsty vzadu, pokud první tah neuvádí jiný
-              úchop. Při otáčení vršku uvolni prsty z horní vrstvy. Při přehmatu
-              nech kostku stát a přesuň palec. U půlotáčky můžeš zvolit oba
-              směry.
-            </p>
-            <p>
-              Detail ukazuje vrstvu přímo z uvedené strany. V pohledu zespodu je
-              přední strana nahoře. Zprava je přední strana vlevo. U M je šedá
-              mřížka průřez středem.
-            </p>
-            <a
-              target="_blank"
-              rel="noopener"
-              href="https://speedcubeshop.com/a/blog/sub-1-minute-on-3x3"
-              >SpeedCubeShop · základní prstoklad</a
-            >
-            <a
-              target="_blank"
-              rel="noopener"
-              href="https://www.youtube.com/watch?v=rzvW3dI03ws"
-              >Alexander Lau · úchop a dvojité tahy</a
-            >
-            <a
-              target="_blank"
-              rel="noopener"
-              href="https://cubefreak.net/speed/cfop/pll.php"
-              >CubeFreak · poznámky k PLL</a
-            >
-            <a
-              target="_blank"
-              rel="noopener"
-              href="https://www.speedsolving.com/threads/finger-tricks-discussion-and-help.5248/page-26"
-              >SpeedSolving · prsty u M a M′</a
-            >
-          </details>
-        </div>
-        <label for="slot">Sledovaný pár</label
-        ><select id="slot">
-          <option value="1,1">Pravý přední</option>
-          <option value="1,-1" selected>Pravý zadní</option>
-          <option value="-1,1">Levý přední</option>
-          <option value="-1,-1">Levý zadní</option>
-        </select>
-        <p>
-          Začni žlutou nahoru a zelenou k sobě. Při zvýraznění zůstanou v barvě
-          jen vybraný roh a hrana.
-        </p>
-        <p>Ťuknutím na tah se vrátíš těsně před něj.</p>
-      </aside>
-    </article>
-  </main>
-  <dialog id="editor">
-    <h2>Vlastní algoritmus</h2>
-    <textarea
-      id="notation"
-      maxlength="4096"
-      rows="4"
-      aria-label="Tahy algoritmu"
-      spellcheck="false"
-    ></textarea>
-    <p>
-      Kostka začne ve stavu, který tvoje tahy vyřeší. Můžeš použít i široké
-      tahy, rotace a opakování jako (R U R' U')2.
-    </p>
-    <p id="err" role="alert"></p>
-    <div class="row">
-      <button id="cancel">Zrušit</button
-      ><button class="primary" id="load">Načíst</button>
-    </div>
-  </dialog>
-  <script type="module" src="player.js"></script>
+    </main>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <div class="menu-heading">
+        <h2 id="editTitle">Vlastní algoritmus</h2>
+        <button id="cancel" class="icon" aria-label="Zavřít editor">
+          <svg aria-hidden="true"><use href="#cross" /></svg>
+        </button>
+      </div>
+      <p>
+        Zadej tahy, které kostku složí. Můžeš použít i závorky s opakováním,
+        například (R U R' U')2.
+      </p>
+      <textarea
+        id="notation"
+        maxlength="4096"
+        rows="4"
+        aria-label="Tahy algoritmu"
+        spellcheck="false"
+      ></textarea>
+      <p id="err" role="alert"></p>
+      <button id="load">Načíst algoritmus</button>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>

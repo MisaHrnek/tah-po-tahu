@@ -11,7 +11,7 @@ if (process.argv.includes("--serve")) {
 } else {
   await mkdir("dist", { recursive: true });
   await build({
-    entryPoints: ["src/player.js"],
+    entryPoints: ["src/app.js"],
     bundle: true,
     format: "iife",
     target: "es2022",
@@ -19,11 +19,11 @@ if (process.argv.includes("--serve")) {
   });
   const html = await readFile("src/index.html", "utf8");
   const page = html.replace(
-    /<script[^>]*src="player.js"[^>]*><\/script>/,
+    /<script[^>]*src="app\.js"[^>]*><\/script>/,
     '<script src="app.js"></script>',
   );
   if (html === page) throw Error("Missing module entry");
   await writeFile("dist/index.html", page);
-  for (const f of ["base.css", "guide.css"])
+  for (const f of ["base.css", "training.css"])
     await copyFile("src/" + f, "dist/" + f);
 }

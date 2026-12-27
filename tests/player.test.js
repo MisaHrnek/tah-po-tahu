@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createCatalog } from "../src/catalog.js";
-// Lightweight DOM doubles exercise the real controller without a browser.
-test("Přehrávač, průvodce, vlastní algoritmus a zastavení smyčky", async () => {
+import { parse } from "../src/cube.js";
+
+// Minimal browser doubles. Actual layout and input still need a browser check.
+function setup() {
   const html = readFileSync(
     new URL("../src/index.html", import.meta.url),
     "utf8",
@@ -15,10 +17,19 @@ test("Přehrávač, průvodce, vlastní algoritmus a zastavení smyčky", async 
       getContext: () => ctx,
       children: [],
       dataset: {},
-      setAttribute() {},
+      style: { setProperty() {} },
+      setAttribute(k, v) {
+        this[k] = String(v);
+      },
+      removeAttribute(k) {
+        delete this[k];
+      },
       add() {},
       append(a) {
         this.children.push(a);
+      },
+      prepend(a) {
+        this.children.unshift(a);
       },
       replaceChildren(...args) {
         this.children = args;
@@ -26,27 +37,45 @@ test("Přehrávač, průvodce, vlastní algoritmus a zastavení smyčky", async 
       clientWidth: 360,
       clientHeight: 250,
       classList: { toggle() {} },
-      close() {},
+      click() {
+        if (!this.disabled) this.onclick();
+      },
+      focus() {},
+      close() {
+        this.open = false;
+      },
       select() {},
-      showModal() {},
+      showModal() {
+        this.open = true;
+      },
     };
   }
   const nodes = Object.fromEntries(
-    [...html.matchAll(/ id="([^"]+)"/g)].map((m) => [m[1], el()]),
+    [...html.matchAll(/<[^>]*\sid="([^"]+)"[^>]*>/g)].map(([tag, id]) => [
+      id,
+      { ...el(), hidden: /\shidden\b/.test(tag) },
+    ]),
   );
+  const links = ["#domu", "#algoritmy"].map((hash) => ({ ...el(), hash }));
   nodes.show.checked = true;
   nodes.speed.value = 1;
   let pending = null;
   Object.assign(globalThis, {
-    document: {
+    document: Object.assign(new EventTarget(), {
       getElementById: (id) => nodes[id],
       createElement: el,
-      addEventListener() {},
-    },
-    window: { addEventListener() {} },
+      querySelectorAll: () => links,
+    }),
+    window: Object.assign(new EventTarget(), { scrollTo() {} }),
+    location: { hash: "#algoritmy" },
     devicePixelRatio: 2,
     Option: class {},
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
     requestAnimationFrame: (cb) => {
+      assert.equal(pending, null, "Smí běžet jen jedna animace");
       pending = cb;
       return 1;
     },
@@ -54,36 +83,131 @@ test("Přehrávač, průvodce, vlastní algoritmus a zastavení smyčky", async 
       pending = null;
     },
   });
-  await import("../src/player.js");
-  assert.equal(nodes.name.textContent, "Rb perm");
-  assert.equal(pending, null);
-  for (const item of createCatalog().values()) {
-    nodes.pick.onchange({ target: { value: item.id } });
-    assert.equal(nodes.name.textContent, item.label);
-    for (const btn of nodes.moves.children) {
-      btn.onclick();
-      assert.equal(nodes.code.textContent, btn.textContent);
-      assert(nodes.finger.textContent);
-      nodes.zoom.onclick();
-    }
-  }
-  nodes.notation.value = "(R U)2";
-  nodes.load.onclick();
-  assert.equal(nodes.moves.children.length, 4);
-  nodes.play.onclick();
-  let now = performance.now();
-  for (let i = 0; i < 120 && pending; i++) {
-    const f = pending;
-    pending = null;
-    f((now += 60));
-  }
-  assert.equal(nodes.finger.textContent, "Hotovo");
-  assert.equal(pending, null);
-  nodes.guideToggle.onclick();
-  assert(nodes.coach.hidden);
-  nodes.reset.onclick();
-  nodes.play.onclick();
-  assert(pending);
-  nodes.play.onclick();
-  assert.equal(pending, null);
+  return {
+    nodes,
+    links,
+    navigate(hash) {
+      location.hash = hash;
+      window.dispatchEvent(new Event("hashchange"));
+    },
+    key(code, repeat = false) {
+      const e = Object.assign(new Event("keydown", { cancelable: true }), {
+        key: code,
+        code,
+        repeat,
+      });
+      document.dispatchEvent(e);
+      return e.defaultPrevented;
+    },
+    running: () => !!pending,
+    frames(count) {
+      let now = performance.now();
+      for (let i = 0; i < count && pending; i++) {
+        const f = pending;
+        pending = null;
+        f((now += 60));
+      }
+    },
+  };
+}
+
+test("Navigace a přehrávač", async (t) => {
+  const { nodes, links, navigate, key, running, frames } = setup();
+  await import("../src/app.js");
+
+  await t.test("Přímý odkaz na trénink zobrazí jen trénink", () => {
+    assert.equal(nodes.landing.hidden, true);
+    assert.equal(nodes.training.hidden, false);
+    assert.equal(nodes.name.textContent, "Rb perm");
+    assert.equal(links[1]["aria-current"], "page");
+    assert.equal(running(), false);
+    assert.equal(nodes.cases.children.length, 21);
+  });
+
+  await t.test(
+    "Všech 21 PLL má správný zápis a lze vybrat kterýkoliv tah",
+    () => {
+      for (const item of createCatalog().values()) {
+        nodes.pick.onchange({ target: { value: item.id } });
+        assert.equal(nodes.name.textContent, item.label);
+        const buttons = nodes.moves.children;
+        assert.deepEqual(
+          buttons.map((b) => b.textContent),
+          parse(item.algorithm),
+        );
+        for (const [i, btn] of buttons.entries()) {
+          btn.click();
+          assert.equal(btn.className, "active");
+          assert.equal(nodes.bar.value, i);
+        }
+      }
+    },
+  );
+
+  await t.test(
+    "Po odchodu se přehrávání zastaví, volba a pozice zůstanou",
+    () => {
+      nodes.cases.children[0].click();
+      nodes.moves.children[2].click();
+      assert.equal(key("Space"), true);
+      frames(3);
+      key("Space", true);
+      assert.equal(running(), true);
+      for (let i = 0; i < 10; i++) {
+        navigate("#domu");
+        assert.equal(nodes.landing.hidden, false);
+        assert.equal(nodes.training.hidden, true);
+        assert.equal(running(), false);
+        assert.equal(key("Space"), false);
+        assert.equal(key("ArrowRight"), false);
+        assert.equal(running(), false);
+        navigate("#algoritmy");
+        assert.equal(nodes.pick.value, "pll/Ua");
+        assert.equal(nodes.bar.value, 2);
+        assert.equal(running(), false);
+      }
+      assert.equal(nodes.cases.children.length, 21);
+      key("Space");
+      assert.equal(running(), true);
+      key("Space");
+      assert.equal(running(), false);
+      key("ArrowRight");
+      frames(12);
+      assert.equal(nodes.bar.value, 3);
+      key("ArrowLeft");
+      frames(12);
+      assert.equal(nodes.bar.value, 2);
+    },
+  );
+
+  await t.test(
+    "Nabídka a editor blokují zkratky, vlastní zápis zachová PLL",
+    () => {
+      nodes.openMenu.click();
+      assert.equal(key("Space"), false);
+      nodes.closeMenu.click();
+      nodes.edit.click();
+      assert.equal(key("Space"), false);
+      assert.equal(running(), false);
+      nodes.notation.value = "(R U)2";
+      nodes.load.click();
+      assert.equal(nodes.moves.children.length, 4);
+      assert.equal(nodes.pick.value, "custom");
+      nodes.play.click();
+      frames(120);
+      assert.equal(nodes.count.textContent, "Složeno · 4 / 4");
+      assert.equal(running(), false);
+      nodes.show.checked = false;
+      nodes.show.onchange();
+      assert.equal(nodes.moves.hidden, true);
+      nodes.cases.children[0].click();
+      assert.equal(nodes.moves.hidden, true);
+      assert.equal(nodes.name.textContent, "Ua perm");
+      assert.equal(nodes.moves.children.length, 7);
+      nodes.play.click();
+      assert.equal(running(), true);
+      nodes.play.click();
+      assert.equal(running(), false);
+    },
+  );
 });

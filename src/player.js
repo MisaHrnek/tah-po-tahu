@@ -1,34 +1,16 @@
 import { frames, parse } from "./cube.js";
 import { createCatalog } from "./catalog.js";
-import { makePlan } from "./technique.js";
-import { reference, refreshGuide, faceViews } from "./guide.js";
-import { paint } from "./renderer.js";
+import { paint, paintPreview } from "./renderer.js";
 import { $ } from "./ui.js";
 const cv = $("cube"),
   ctx = cv.getContext("2d"),
   dlg = $("editor"),
   input = $("notation");
 const catalog = createCatalog();
-let plan = [],
-  guideOn = true,
-  closeView = false,
-  activeId,
-  pendingFrame;
+let activeId, pendingFrame;
 const CUSTOM = "custom";
 function draw() {
-  paint({
-    cv,
-    ctx,
-    ts,
-    states,
-    pos,
-    plan,
-    guideOn,
-    closeView,
-    yaw,
-    pitch,
-    selected,
-  });
+  paint({ cv, ctx, ts, states, pos, yaw, pitch });
 }
 let ts,
   states,
@@ -39,8 +21,7 @@ let ts,
   wait = 0,
   yaw = -0.62,
   pitch = 0.54,
-  drag,
-  selected;
+  drag;
 const icons = {
   reset: "M4 5H7V19H4ZM20 5V19L8 12Z",
   prev: "M19 5V19L8 12ZM5 5H7V19H5Z",
@@ -60,21 +41,25 @@ function icon(id, k = id) {
 function update() {
   let i = Math.floor(pos);
   $("bar").value = i;
+  $("bar").style.setProperty("--progress", (100 * i) / ts.length + "%");
   $("count").textContent =
     pos === ts.length
       ? "Složeno · " + ts.length + " / " + ts.length
       : "Tah " + (i + 1) + " z " + ts.length;
   $("prev").disabled = pos <= 0;
   $("next").disabled = pos >= ts.length;
-  Array.from($("moves").children).forEach((el, j) => {
+  const list = $("moves");
+  Array.from(list.children).forEach((el, j) => {
     el.className = j === i ? "active" : j < i ? "done" : "";
-    if (
-      j === i &&
-      el.offsetTop > $("moves").offsetTop + $("moves").scrollTop + 105
-    )
-      $("moves").scrollTop = el.offsetTop - $("moves").offsetTop;
+    if (j === i && !list.hidden) {
+      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop;
+      else if (
+        el.offsetTop + el.offsetHeight >
+        list.scrollTop + list.clientHeight
+      )
+        list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
+    }
   });
-  refreshGuide({ pos, plan, ts, guideOn, closeView });
   draw();
 }
 function schedule() {
@@ -102,21 +87,17 @@ function seek(i) {
 function choose(id) {
   const item = catalog.get(id);
   activeId = id;
-  // Only the PLL set has reviewed lesson texts.
-  selected = item.group === "pll" ? item.name : "Vlastní";
   ts = parse(item.algorithm);
   states = frames(ts);
-  plan = makePlan(selected, ts);
-  reference(selected);
-  closeView = false;
   $("name").textContent = item.label;
   $("pick").value = id;
   for (const b of $("cases").children)
-    b.className = b.dataset.id === id ? "active" : "";
+    b.setAttribute("aria-pressed", b.dataset.id === id);
   $("moves").replaceChildren(
     ...ts.map((t, i) => {
       let b = document.createElement("button");
       b.textContent = t;
+      b.title = "Tah " + (i + 1) + " · " + t;
       b.onclick = () => seek(i);
       return b;
     }),
@@ -129,16 +110,21 @@ function choose(id) {
 function add(item) {
   $("pick").add(new Option(item.label, item.id));
   const b = document.createElement("button");
+  b.title = item.label;
   b.textContent = item.name;
+  if (item.group === "pll") {
+    const preview = document.createElement("canvas");
+    preview.setAttribute("aria-hidden", "true");
+    paintPreview(preview, frames(parse(item.algorithm))[0]);
+    b.prepend(preview);
+  }
   b.dataset.id = item.id;
   b.onclick = () => choose(item.id);
   $("cases").append(b);
 }
-catalog.forEach(add);
 $("pick").onchange = (e) => choose(e.target.value);
 $("bar").oninput = (e) => seek(+e.target.value);
 $("home").onclick = () => {
-  closeView = false;
   yaw = -0.62;
   pitch = 0.54;
   update();
@@ -156,7 +142,6 @@ $("play").onclick = () => {
 };
 let target;
 function step(d) {
-  if (guideOn && d < 0) return seek(Math.max(0, Math.ceil(pos) - 1));
   target = d === 1 ? Math.floor(pos) + 1 : Math.ceil(pos) - 1;
   if (target >= 0 && target <= ts.length) run(d * 2);
 }
@@ -170,10 +155,8 @@ $("loop").onclick = () => {
 function tick(now) {
   pendingFrame = undefined;
   if (mode && now >= wait) {
-    let moving = plan[mode === -2 ? Math.ceil(pos) - 1 : Math.floor(pos)];
     let dt =
-      (Math.max(0, Math.min(60, now - last)) * Number($("speed").value)) /
-      (guideOn ? (moving?.split ? 1080 : 800) : 540);
+      (Math.max(0, Math.min(60, now - last)) * Number($("speed").value)) / 540;
     let before = Math.floor(pos);
     if (mode === 1 && pos === ts.length) {
       if (repeat) {
@@ -200,12 +183,6 @@ function tick(now) {
   schedule();
 }
 cv.onpointerdown = (e) => {
-  if (closeView) {
-    const side = plan[Math.floor(pos)]?.side;
-    if (side) [yaw, pitch] = faceViews[side].slice(4);
-    closeView = false;
-    update();
-  }
   drag = [e.clientX, e.clientY];
   cv.setPointerCapture(e.pointerId);
 };
@@ -248,39 +225,49 @@ $("load").onclick = () => {
   choose(CUSTOM);
   dlg.close();
 };
-document.addEventListener("keydown", (e) => {
+function onKey(e) {
   if (
-    cv.closest("section").hidden ||
+    $("menu").open ||
     e.defaultPrevented ||
     dlg.open ||
-    ["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.target.isContentEditable ||
+    ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(e.target.tagName)
   )
     return;
   if (e.code === "Space") {
     e.preventDefault();
-    $("play").click();
+    if (!e.repeat) $("play").click();
   }
-  if (e.key === "ArrowRight") step(1);
-  if (e.key === "ArrowLeft") step(-1);
-});
-$("guideToggle").onclick = () => {
-  guideOn = !guideOn;
-  closeView = false;
-  seek(Math.floor(pos));
-};
-$("zoom").onclick = () => {
-  closeView = !closeView;
-  update();
-};
-$("source").onclick = () => run(0);
-$("mini").onclick = () => {
-  if (!$("zoom").hidden) $("zoom").click();
-};
-choose("pll/Rb");
-window.addEventListener("resize", draw);
-document.addEventListener("visibilitychange", () => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    step(e.key === "ArrowRight" ? 1 : -1);
+  }
+}
+function onVisibilityChange() {
   if (document.hidden) run(0);
-});
+}
+const canvasSize = new ResizeObserver(draw);
+export function activate() {
+  if (!activeId) {
+    $("total").textContent = catalog.size;
+    catalog.forEach(add);
+    choose("pll/Rb");
+  } else update();
+  canvasSize.observe(cv);
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+}
+export function deactivate() {
+  run(0);
+  drag = null;
+  if (dlg.open) dlg.close();
+  canvasSize.disconnect();
+  document.removeEventListener("keydown", onKey);
+  document.removeEventListener("visibilitychange", onVisibilityChange);
+}
 $("show").onchange = () => {
   $("moves").hidden = !$("show").checked;
   update();
