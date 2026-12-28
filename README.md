@@ -1,58 +1,86 @@
 # Tah po tahu
 
-Český 3D přehrávač pro trénink 3×3. Obsahuje všech 21 PLL, vlastní zápis, zvýraznění F2L páru a doporučení k pohybu prstů. Zdrojový kód je v JavaScriptu bez aplikačního frameworku.
+Česká aplikace pro trénink skládání Rubikovy kostky 3×3 metodou CFOP. Na interaktivní 3D kostce si můžeš projít algoritmus tah po tahu, označit si případy k procvičení a na stopkách změřit čas celého složení.
 
-## Jen chci trénovat
+## Rychlé spuštění
 
-Rozbal celý ZIP a otevři dist/index.html v moderním prohlížeči. Funguje i offline, kromě externích odkazů na návody. Vlastní zadání je dočasné.
+1. Na GitHubu vyber **Code → Download ZIP** a rozbal celý archiv.
+2. V rozbalené složce otevři [`dist/index.html`](dist/index.html) v moderním prohlížeči. Soubory ve složce `dist` nech pohromadě.
+3. Na úvodní obrazovce najdeš **Timer**. Pro trénink přejdi do **Učení algoritmů**.
 
-## Chci upravovat aplikaci ve VS Code
+Aplikace funguje offline. K tréninku nepotřebuješ účet ani instalaci Node.js.
 
-Ve VS Code i Codexu otevři stejnou složku s `package.json`, `src` a `tests`. Použij Node.js 22 nebo novější s npm. V terminálu ověř aktuální větev a připrav prostředí. Ve Windows můžeš místo `npm` psát `npm.cmd`.
+## Učení algoritmů
+
+| Sada | Případy | Co trénuješ |
+| --- | ---: | --- |
+| **PLL** | 21 | Přesun rohů a hran poslední vrstvy na správná místa. |
+| **OLL** | 57 | Otočení dílků poslední vrstvy žlutou nahoru. U každého případu najdeš obtížnost od 1 do 5 a její vysvětlení. |
+| **F2L** | 41 | Vložení posledního páru do pravého předního slotu. Každý případ má tři varianty řešení a nápovědu **Jak na to**. |
+
+**Zkus F2L 22.** Přehraj první variantu se sedmi tahy a potom druhou s pěti. Obě začínají ze stejné pozice a složí první dvě vrstvy. Vypni zvýraznění páru a porovnej, jak se po každém postupu změní horní vrstva.
+
+### Ovládání přehrávače
+
+| Ovládání | Akce |
+| --- | --- |
+| Mezerník | Spustí nebo pozastaví přehrávání. |
+| ← / → | Vrátí se o tah zpět nebo přehraje další tah. |
+| Kliknutí na tah v zápisu | Přesune kostku na začátek vybraného tahu. |
+| Tažení myší nebo prstem | Otočí pohled na kostku. |
+| Dvojitý pohled | Zobrazí stejnou kostku ze dvou protilehlých stran. Kliknutím nebo dotykem zvětšíš vybraný pohled. |
+| Výchozí pohled | Vrátí původní úhel pohledu a zachová pozici v algoritmu. |
+
+Pod kostkou můžeš změnit rychlost, zapnout opakování nebo skrýt zápis. Při vstupu do F2L se zobrazí jedna kostka. Dvojitý pohled můžeš kdykoliv zapnout.
+
+Přes **Vlastní algoritmus** můžeš vyzkoušet i vlastní zápis, například `(R U R' U')2`. Závorka se provede dvakrát. Limit je 300 tahů po rozbalení opakování. Vlastní zápis je dočasný a nemění vestavěné algoritmy.
+
+### Jak sledovat pokrok
+
+- **Fajfkou** označ, že případ umíš. Zelené číslo u sady ukazuje počet zvládnutých případů, červené počet zbývajících.
+- **Vlajkou** zapni výběr k procvičení, označ jeden nebo více případů a opětovným stiskem vlajky výběr dokonči. Vybrané případy mají červené pozadí. Fajfky a vlajky fungují nezávisle.
+- U F2L platí označení pro všechny tři varianty daného případu.
+
+Prohlížeč ukládá označení vestavěných případů do `localStorage`. Pro zachování pokroku používej stejný profil prohlížeče a stejnou adresu včetně portu. Například `localhost:5000` a `localhost:8080` mají oddělená data. Při otevření přímo z disku závisí ukládání na prohlížeči. Pokrok se mezi zařízeními nesynchronizuje.
+
+## Timer
+
+1. **Start** proběhne při puštění mezerníku. Můžeš ho předem držet, jak dlouho chceš.
+2. **Zastavení** proběhne při dalším stisku mezerníku.
+3. **Vynulování** provedeš dalším stiskem. Pro nový pokus mezerník znovu stiskni a pusť.
+
+Stejné tři akce můžeš postupně provést klepnutím na ciferník. Stopky zobrazují setiny sekundy a jeden oběh trvá minutu. Přechodem k algoritmům se měření zastaví. Po návratu uvidíš výsledek, dokud ho nevynuluješ nebo stránku neobnovíš. Historie časů se neukládá.
+
+## Vývoj
+
+Projekt používá JavaScript bez aplikačního frameworku. Pro vývoj potřebuješ Node.js 22 nebo novější a npm. V kořenové složce projektu spusť následující příkazy.
 
 ```sh
-git status -sb
 npm ci
-npm test
-npm run build
 npm run dev
 ```
 
-`npm ci` nainstaluje vývojové nástroje ve verzích z `package-lock.json`. Spusť ho v každém novém worktree a po změně závislostí. Obnoví celou složku `node_modules`, kterou Git nesleduje. Pokud balíčky nejsou v místní mezipaměti, potřebuješ internet. Samotné testy stávajícího přehrávače lze spustit i bez této instalace.
+Otevři [vývojový server](http://127.0.0.1:8080/) a po změnách obnov stránku. Server zastavíš pomocí `Ctrl+C`. Ve Windows můžeš místo `npm` použít `npm.cmd`.
 
-Po `npm run dev` otevři http://127.0.0.1:8080/ a po změnách v `src` obnov stránku. Server zastavíš pomocí Ctrl+C. Obě pracovní složky standardně používají stejný port, takže spusť server vždy jen v té, kterou právě testuješ. Přímo ze souboru otevírej pouze `dist/index.html`, protože moduly v `src` potřebují lokální server.
+### Kde co najdeš
 
-Po úpravách spusť npm test a npm run build. Výsledkem je aktualizovaný dist. Formátování celého projektu spouští npm run format. Nástroje esbuild a Prettier jsou pouze vývojové závislosti.
+| Soubor | Úloha |
+| --- | --- |
+| [src/app.js](src/app.js) | Přepínání obrazovek a jejich klávesových zkratek. |
+| [src/catalog.js](src/catalog.js) | Katalog případů včetně PLL. Data pro další sady jsou v [oll.json](research/oll.json) a [f2l.json](research/f2l.json). |
+| [src/cube.js](src/cube.js) | Čtení zápisu, otáčení dílků a výpočet stavů kostky po jednotlivých tazích. |
+| [src/renderer.js](src/renderer.js) | Vykreslení 3D kostky a náhledů pomocí Canvas 2D. |
+| [src/player.js](src/player.js) | Výběr případů, přehrávání, ovládání pohledů a ukládání pokroku. |
+| [src/timer.js](src/timer.js) a [src/timer-view.js](src/timer-view.js) | Měření času, ovládání stopek a vykreslení ciferníku. |
+| [src/index.html](src/index.html), [base.css](src/base.css) a [training.css](src/training.css) | Struktura stránky a vzhled na počítači i mobilu. |
 
-## Jak kód číst
-
-1. src/catalog.js registruje sady a případy pod stabilními ID, například pll/Rb. Změnu zápisu zkus nejprve v editoru v aplikaci.
-2. src/cube.js rozebere zápis a přes inverzi vytvoří počáteční stav. frames ukládá i výsledky jednotlivých tahů. Osy míří doprava, nahoru a dopředu.
-3. src/player.js řídí rozhraní a čas animace. Pozice 2.5 znamená dva dokončené tahy a polovinu času třetího.
-4. src/renderer.js vykresluje geometrii přes Canvas 2D. src/ui.js obsahuje paletu a přístup k prvkům.
-5. src/technique.js navrhuje úchop, src/lessons.js obsahuje poznámky a odkazy, src/guide.js kreslí kontakt a detail. Volba prstů je doporučení. Testy ověřují geometrii, ne ergonomii.
-6. src/index.html, base.css a guide.css určují rozložení a vzhled.
-
-## Jedna změna s Codexem
-
-1. Ověř složku a větev pomocí `git worktree list` a `git status -sb`. Pokud už máš pracovní složku pro časovač, otevři ji přímo jako místní projekt. [AGENTS.md](AGENTS.md) obsahuje pravidla spolupráce a [ZADANI.md](ZADANI.md) jednotlivé kroky.
-2. Ve VS Code otevři **Source Control** (Ctrl+Shift+G). Kliknutím na soubor v **Changes** porovnej starou a novou verzi. Výchozí úpravy dokumentace můžeš uložit do samostatného commitu ještě před implementací.
-3. Po úpravě kódu ověř testy, sestavení a chování v prohlížeči. Tlačítkem **+** vyber soubory pro jeden commit. Zkontroluj **Staged Changes** včetně odpovídajících změn v `dist`. Použij **Commit** pro místní uložení.
-4. Teprve po dokončení celé funkce zkontroluj čistý stav obou složek. Ve složce na větvi `main` stáhni informace z GitHubu, ověř stav větve a prohlédni si commity a soubory, které přebíráš.
+### Testy a sestavení
 
 ```sh
-git fetch origin
-git status -sb
-git log --oneline main..feature/timer
-git diff --stat main...feature/timer
+npm test
+npm run build
 ```
 
-Pokud je čistá `main` pouze pozadu za `origin/main`, aktualizuj ji pomocí `git pull --ff-only`. Poté v ní můžeš spustit `git merge --ff-only feature/timer`. Git dovolí jen posun vpřed. Pokud se historie rozešly, zastav se a prohlédni si `git log --graph --oneline --all`.
+Automatické [testy](tests/) kontrolují mimo jiné počáteční pozice kostky, všech 123 řešení F2L, přehrávání, ukládání značek a měření času. Část testů simuluje rozhraní prohlížeče. Rozložení na různých obrazovkách, klávesnici a dotyk proto ověř také v prohlížeči.
 
-Pokud se `main` mezitím posunula jinam, můžeš v čisté pracovní složce `feature/timer` začlenit `main` příkazem `git merge main`. Při konfliktu prohlédni obě verze, uprav výsledný kód, vyzkoušej ho a vyřešené soubory přidej do **Staged Changes**. Dokonči merge commitem. Rozpracované konfliktní sloučení lze místo toho zrušit pomocí `git merge --abort`. Po úspěchu zopakuj kontrolu a posun vpřed ve složce na `main`.
-
-Po sloučení ověř výsledek i v hlavní složce. `git push origin main` odešle commity na GitHub. Před případným odstraněním worktree zkontroluj, že v něm nezbyly žádné potřebné soubory včetně ignorovaných, a ověř začlenění větve pomocí `git branch --merged main`. Pro odstranění použij z hlavní složky `git worktree remove` s cestou k pracovní složce a poté `git branch -d feature/timer`. Nepoužívej vynucené odstranění.
-
-## Limity
-
-Aktuální verze obsahuje jedinou sadu PLL. Připravená registrace dalších sad ještě neřeší jejich výběr v UI. Přehrávač končí složenou kostkou, což je simulace jedné možné situace. Podporuje závorky s opakováním a nejvýše 300 rozbalených tahů. Pro některé vlastní tahy se zobrazí jen animace. Časovač, účty, historie a OLL zatím nejsou implementované.
+Zdrojové soubory upravuj v `src`. Příkaz `npm run build` pomocí [build.js](build.js) znovu vytvoří offline verzi v `dist`. Před commitem zkontroluj i změny v této složce.
