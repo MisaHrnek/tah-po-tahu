@@ -1,8 +1,16 @@
 import { move, rot } from "./cube.js";
-import { $, palette } from "./ui.js";
+import { palette } from "./ui.js";
 
 // PLL shows the side colors. OLL only depends on the direction of yellow.
 export function paintPreview(canvas, state, group) {
+  if (group === "f2l") {
+    // All F2L cases target the front-right slot. Show both layers of it.
+    canvas.width = canvas.height = 160;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(30, 0, 0, -30, 80, 80);
+    paintView(ctx, state, -Math.PI / 4, 0.67, null, true);
+    return;
+  }
   const oll = group === "oll";
   const yellow = palette[1][1];
   const step = oll ? 25 : 23;
@@ -47,8 +55,9 @@ export function paint({
   pitch,
   split = 0.6,
   dual = true,
+  slot = null,
+  maskLastLayer = false,
 }) {
-  const slot = $("pair").checked ? $("slot").value : null;
   const w = cv.clientWidth,
     h = cv.clientHeight,
     r = Math.min(devicePixelRatio, 2);
@@ -66,7 +75,7 @@ export function paint({
 
   function drawAt(x, angle, scale) {
     ctx.setTransform(scale, 0, 0, -scale, x * r, (h * r) / 2);
-    paintView(ctx, state, angle, pitch, slot);
+    paintView(ctx, state, angle, pitch, slot, maskLastLayer);
   }
   if (!dual) {
     const angle = split < 0.5 ? yaw + Math.PI : yaw;
@@ -79,14 +88,17 @@ export function paint({
   drawAt((w * (1 + split)) / 2, yaw + Math.PI, base * (1 - split));
 }
 
-function paintView(ctx, state, yaw, pitch, slot) {
+function paintView(ctx, state, yaw, pitch, slot, maskLastLayer = false) {
   const faces = [];
   const view = (v) => rot(rot(v, 1, yaw), 0, pitch);
   for (const o of state) {
     let p = view(o.p),
       b = o.basis.map(view),
       [x, y, z] = o.home,
-      fade = slot !== null && !(y <= 0 && [x, z].join() === slot);
+      // Follow each piece through turns. Keep the yellow center as a reference.
+      fade = maskLastLayer
+        ? y === 1 && (x !== 0 || z !== 0)
+        : slot !== null && !(y <= 0 && [x, z].join() === slot);
     for (let a = 0; a < 3; a++) {
       let n = b[a],
         sign = Math.sign(n[2]);

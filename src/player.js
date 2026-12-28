@@ -1,4 +1,4 @@
-import { frames, parse } from "./cube.js";
+import { frames, initialState, parse } from "./cube.js";
 import { createCatalog, sets } from "./catalog.js";
 import { paint, paintPreview } from "./renderer.js";
 import { $ } from "./ui.js";
@@ -6,11 +6,13 @@ const cv = $("cube"),
   ctx = cv.getContext("2d"),
   dlg = $("editor"),
   difficultyDialog = $("difficultyDialog"),
+  hintDialog = $("hintDialog"),
   input = $("notation");
 const catalog = createCatalog();
 const lastCase = new Map([
   ["pll", "pll/Rb"],
   ["oll", "oll/1"],
+  ["f2l", "f2l/1"],
 ]);
 let activeGroup;
 let activeId, pendingFrame;
@@ -52,9 +54,12 @@ function refreshCase(id) {
       label
     : label + (practice ? " · K procvičení" : "");
   button.setAttribute("aria-label", button.title);
+  // The compact picker is already under the active set's tab.
+  const optionName =
+    item.group === "f2l" ? item.name + " · " + item.family : name;
   const optionLabel =
     (practice ? "⚑ " : "") +
-    name +
+    optionName +
     (item.difficulty ? " · " + item.difficulty + "/5" : "");
   if (option.textContent !== optionLabel) option.textContent = optionLabel;
   if (id === activeId) {
@@ -107,7 +112,22 @@ $("practice").onclick = () => selectCases(!selecting);
 $("learned").onchange = () => setLearned(activeId, $("learned").checked);
 
 function draw() {
-  paint({ cv, ctx, ts, states, pos, yaw, pitch, split, dual });
+  const f2l = catalog.get(activeId).group === "f2l";
+  const focus = f2l ? $("focusPair").checked : $("pair").checked;
+  const slot = !f2l && focus ? $("slot").value : null;
+  paint({
+    cv,
+    ctx,
+    ts,
+    states,
+    pos,
+    yaw,
+    pitch,
+    split,
+    dual,
+    slot,
+    maskLastLayer: f2l && focus,
+  });
 }
 let ts,
   states,
@@ -116,7 +136,8 @@ let ts,
   last = 0,
   repeat = false,
   wait = 0,
-  dual = true,
+  lastLayerDual = true,
+  dual,
   split,
   yaw,
   pitch,
@@ -141,7 +162,9 @@ function update() {
   let i = Math.floor(pos);
   $("bar").value = i;
   $("bar").style.setProperty("--progress", (100 * i) / ts.length + "%");
-  const done = catalog.get(activeId).group === "oll" ? "OLL hotovo" : "Složeno";
+  const group = catalog.get(activeId).group;
+  const done =
+    group === "f2l" ? "Pár vložen" : group === "oll" ? "OLL hotovo" : "Složeno";
   $("count").textContent =
     pos === ts.length
       ? `${done} · ${ts.length} / ${ts.length}`
@@ -194,6 +217,7 @@ function showGroup(group) {
   if (activeGroup === group) return;
   if (selecting) selectCases(false);
   activeGroup = group;
+  setDual(group !== "f2l" && lastLayerDual);
   $("library").dataset.group = group;
   for (const set of sets)
     $(set.id).setAttribute("aria-pressed", set.id === group);
@@ -212,8 +236,33 @@ function choose(id) {
   const item = catalog.get(id);
   activeId = id;
   if (id !== CUSTOM) lastCase.set(item.group, id);
-  ts = parse(item.algorithm);
-  states = frames(ts);
+  const f2l = item.group === "f2l";
+  $("pairTools").hidden = f2l;
+  $("f2lTools").hidden = !f2l;
+  $("solutions").hidden = !f2l;
+  $("variants").replaceChildren();
+  const choices = [
+    item.algorithm,
+    ...(item.alternatives ?? []).map((a) => a.algorithm),
+  ].map(parse);
+  if (f2l) {
+    choices.forEach((turns, i) => {
+      const button = document.createElement("button");
+      const rank = document.createElement("span");
+      rank.textContent = String(i + 1);
+      const length = moveCount(turns.length);
+      button.append(rank, length);
+      button.title =
+        (i === 0 ? "Doporučená varianta 1" : "Varianta " + (i + 1)) +
+        " · " +
+        length;
+      button.setAttribute("aria-label", button.title);
+      button.onclick = () => loadVariant(turns, i);
+      $("variants").append(button);
+    });
+  }
+  resetView();
+  loadVariant(choices[0], 0);
   $("name").textContent = item.label;
   $("family").textContent = item.family ?? "";
   const difficulty = $("difficulty");
@@ -230,6 +279,18 @@ function choose(id) {
   if (id !== CUSTOM) paintPreview($("pickedPreview"), states[0], item.group);
   $("pick").value = id;
   for (const caseId of caseControls.keys()) refreshCase(caseId);
+}
+
+function moveCount(n) {
+  return n + (n === 1 ? " tah" : n < 5 ? " tahy" : " tahů");
+}
+
+function loadVariant(turns, index) {
+  ts = turns;
+  states = frames(ts, caseControls.get(activeId).initial);
+  Array.from($("variants").children).forEach((button, i) => {
+    button.setAttribute("aria-pressed", index === i);
+  });
   $("moves").replaceChildren(
     ...ts.map((t, i) => {
       let b = document.createElement("button");
@@ -240,7 +301,6 @@ function choose(id) {
     }),
   );
   $("bar").max = ts.length;
-  resetView();
   seek(0);
 }
 function add(item) {
@@ -252,10 +312,15 @@ function add(item) {
     number.textContent = item.name;
     b.append(number);
   } else b.textContent = item.name;
+  let initial;
   if (item.id !== CUSTOM) {
     const preview = document.createElement("canvas");
     preview.setAttribute("aria-hidden", "true");
-    paintPreview(preview, frames(parse(item.algorithm))[0], item.group);
+    initial = initialState(
+      parse(item.algorithm),
+      item.setup && parse(item.setup),
+    );
+    paintPreview(preview, initial, item.group);
     b.prepend(preview);
   }
   b.dataset.id = item.id;
@@ -276,6 +341,7 @@ function add(item) {
   tile.append(b, checkbox);
   caseControls.set(item.id, {
     tile,
+    initial,
     button: b,
     checkbox,
     option,
@@ -289,8 +355,8 @@ function add(item) {
 }
 $("pick").onchange = (e) => choose(e.target.value);
 $("bar").oninput = (e) => seek(+e.target.value);
-$("dual").onclick = () => {
-  dual = !dual;
+function setDual(enabled) {
+  dual = enabled;
   $("dual").setAttribute("aria-pressed", dual);
   $("dual").title = dual ? "Vypnout dvojitý pohled" : "Zapnout dvojitý pohled";
   cv.setAttribute(
@@ -299,12 +365,17 @@ $("dual").onclick = () => {
       ? "Dva otočné pohledy na stejnou kostku z protilehlých stran"
       : "Otočná 3D kostka",
   );
+}
+$("dual").onclick = () => {
+  setDual(!dual);
+  if (activeGroup !== "f2l") lastLayerDual = dual;
   draw();
 };
 $("home").onclick = () => {
   resetView();
   update();
 };
+$("focusPair").onchange = draw;
 $("pair").onchange = draw;
 $("slot").onchange = () => {
   $("pair").checked = true;
@@ -379,6 +450,16 @@ cv.onpointermove = (e) => {
   draw();
 };
 cv.onlostpointercapture = () => (drag = null);
+$("hint").onclick = () => {
+  const item = catalog.get(activeId);
+  run(0);
+  $("hintTitle").textContent = item.label + " · " + item.family;
+  $("hintText").textContent = item.hint;
+  $("hintOrder").textContent = item.order + ".";
+  $("hintMinimum").textContent = moveCount(item.minHTM);
+  hintDialog.showModal();
+};
+$("closeHint").onclick = () => hintDialog.close();
 $("difficulty").onclick = () => {
   const item = catalog.get(activeId);
   if (!item.difficulty) return;
@@ -394,7 +475,7 @@ $("closeDifficulty").onclick = () => difficultyDialog.close();
 $("edit").onclick = () => {
   if (selecting) selectCases(false);
   run(0);
-  input.value = catalog.get(activeId).algorithm;
+  input.value = ts.join(" ");
   $("err").textContent = "";
   dlg.showModal();
   input.select();
@@ -425,7 +506,7 @@ $("load").onclick = () => {
   dlg.close();
 };
 function onKey(e) {
-  if (difficultyDialog.open) return;
+  if (difficultyDialog.open || hintDialog.open) return;
   if (selecting) {
     if (e.key === "Escape" && !$("menu").open && !dlg.open) {
       selectCases(false);
@@ -476,6 +557,7 @@ export function deactivate() {
   drag = null;
   if (dlg.open) dlg.close();
   if (difficultyDialog.open) difficultyDialog.close();
+  if (hintDialog.open) hintDialog.close();
   canvasSize.disconnect();
   document.removeEventListener("keydown", onKey);
   document.removeEventListener("visibilitychange", onVisibilityChange);

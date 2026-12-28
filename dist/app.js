@@ -83,13 +83,707 @@
       (o) => l === null || o.p[a] === l || wide && o.p[a] === 0 ? { ...o, p: spin(o.p), basis: o.basis.map(spin) } : o
     );
   }
-  function frames(ts2) {
-    let s = start(), arr = [];
-    for (let t of [...ts2].reverse()) s = move(s, t, -1);
-    arr.push(s);
+  function initialState(ts2, setup) {
+    let s = start();
+    if (setup) {
+      for (const t of setup) s = move(s, t);
+    } else {
+      for (const t of [...ts2].reverse()) s = move(s, t, -1);
+    }
+    return s;
+  }
+  function frames(ts2, initial = initialState(ts2)) {
+    let s = initial;
+    const arr = [s];
     for (let t of ts2) arr.push(s = move(s, t));
     return arr;
   }
+
+  // research/f2l.json
+  var f2l_default = {
+    id: "f2l",
+    label: "F2L",
+    guide: {
+      catalog: "Pou\u017Eij id, label a cases jako sadu pro createCatalog v src/catalog.js. ID f2l/1 a\u017E f2l/41, \u010D\xEDslov\xE1n\xED dle CubeSensei FR. Jin\xE9 zdroje mohou stejn\xFD p\u0159\xEDpad \u010D\xEDslovat jinak.",
+      scope: "Posledn\xED p\xE1r do prav\xE9ho p\u0159edn\xEDho slotu FR. K\u0159\xED\u017E dole a zb\xFDvaj\xEDc\xED t\u0159i p\xE1ry jsou slo\u017Een\xE9. Polohy li\u0161\xEDc\xED se jen oto\u010Den\xEDm U pat\u0159\xED k sob\u011B. Vynech\xE1v\xE1me u\u017E vy\u0159e\u0161en\xFD p\xE1r.",
+      orientation: "\u017Dlut\xE1 naho\u0159e, zelen\xE1 vp\u0159edu, b\xEDl\xE1 dole. Mal\xE9 r zna\u010D\xED dv\u011B prav\xE9 vrstvy. \xDAvodn\xED tahy U u alternativ pat\u0159\xED do \u0159e\u0161en\xED.",
+      pieces: "corner ud\xE1v\xE1, kam m\xED\u0159\xED samolepky rohu v po\u0159ad\xED D, F, R podle jejich c\xEDlov\xFDch st\u011Bn. edge obdobn\u011B pro hranu v po\u0159ad\xED F, R. Slo\u017Een\xFD p\xE1r m\xE1 corner = DFR a edge = FR.",
+      ranking: "Prvn\xED volbou je cases[n]. Druh\xE9 a t\u0159et\xED m\xEDsto maj\xED postupn\u011B details[n].alternatives[0] a [1]. Hodnot\xEDm d\xE9lku, n\xE1vaznost zn\xE1m\xFDch blok\u016F a pohodln\xE9 proveden\xED bez rotac\xED. Po\u0159ad\xED je doporu\u010Den\xED, rychlost z\xE1vis\xED na hr\xE1\u010Di.",
+      playback: "V\u0161echny t\u0159i varianty za\u010D\xEDnaj\xED ze stejn\xE9 pozice. Tu z\xEDsk\xE1\u0161 ze slo\u017Een\xE9 kostky pomoc\xED setup, tedy inverze cases[n]. P\u0159i p\u0159ep\xEDn\xE1n\xED variant zachovej tento v\xFDchoz\xED stav a aplikuj na n\u011Bj tahy zvolen\xE9 varianty. Samostatn\xE9 vol\xE1n\xED frames pro ka\u017Edou variantu by zm\u011Bnilo posledn\xED vrstvu.",
+      goal: "C\xEDlem je slo\u017Eit cel\xFD p\xE1r, zachovat k\u0159\xED\u017E, zb\xFDvaj\xEDc\xED t\u0159i p\xE1ry i polohu st\u0159ed\u016F. V\xFDsledek posledn\xED vrstvy je libovoln\xFD.",
+      length: "moves po\u010D\xEDt\xE1 tahy z\xE1pisu v\u010Detn\u011B \xFAvodn\xEDho nastaven\xED. P\u016Flot\xE1\u010Dka i \u0161irok\xFD tah se po\u010D\xEDtaj\xED po jednom. minHTM je p\u0159esn\xE9 minimum ze zobrazen\xE9 pozice p\u0159i pou\u017Eit\xED pouze vn\u011Bj\u0161\xEDch st\u011Bn U D F B R L v\u010Detn\u011B p\u016Flot\xE1\u010Dek a inverz\xED. Mezi t\u0159emi mo\u017Enostmi je v\u017Edy alespo\u0148 jedno takov\xE9 nejkrat\u0161\xED \u0159e\u0161en\xED.",
+      method: "Minimum bylo ov\u011B\u0159eno obousm\u011Brn\xFDm prohled\xE1v\xE1n\xEDm pozic a orientac\xED 12 d\xEDlk\u016F F2L do hloubek 5 a 4. Pro v\u0161echny p\u0159\xEDpady sta\u010Dilo nejv\xFD\u0161e 9 tah\u016F. \u0160irok\xE9 tahy jsou z v\xFDpo\u010Dtu minima vylou\u010Deny.",
+      sources: "refs uv\xE1d\xED zdroje shodn\xE9 sekvence po p\u0159epo\u010Dtu rotac\xED, sm\u011Bru p\u016Flot\xE1\u010Dek a v\xFDchoz\xEDho nato\u010Den\xED U. V ozna\u010Duje variantu nalezenou vlastn\xEDm prohled\xE1v\xE1n\xEDm. Pole order ud\xE1v\xE1 doporu\u010Den\xE9 po\u0159ad\xED u\u010Den\xED. \u010C\xEDsla v hint odkazuj\xED na F2L, pokud nen\xED uvedeno OLL."
+    },
+    sources: {
+      S: "https://cubesensei.com/algorithms/f2l",
+      K: "https://www.cubeskills.com/uploads/pdf/tutorials/f2l-algorithms-different-slot-positions.pdf",
+      A: "https://cubingapp.com/algorithms/F2L",
+      C: "https://cubeling.app/learn/3x3/algorithms/f2l/",
+      G: "https://cubeguide.app/learn/f2l/",
+      V: "Vlastn\xED vyhled\xE1v\xE1n\xED a kontrola na modelu src/cube.js"
+    },
+    cases: {
+      "1": "R U' R'",
+      "2": "F' U F",
+      "3": "F' U' F",
+      "4": "R U R'",
+      "5": "R U R' U2 R U' R'",
+      "6": "F' U' F U2 F' U F",
+      "7": "R U2 R' U2 R U' R'",
+      "8": "F' U2 F U2 F' U F",
+      "9": "R U' R' U F' U' F",
+      "10": "R U R' U R U R'",
+      "11": "R U2 R' U F' U' F",
+      "12": "F' U2 F U' R U R'",
+      "13": "F' U F U' F' U' F",
+      "14": "R U' R' U R U R'",
+      "15": "F' U F U2 R U R'",
+      "16": "R U' R' U2 F' U' F",
+      "17": "R U2 R' U' R U R'",
+      "18": "F' U2 F U F' U' F",
+      "19": "R U2 R' U R U' R'",
+      "20": "F' U2 F U' F' U F",
+      "21": "R U' R' U2 R U R'",
+      "22": "r U' r' U2 r U r'",
+      "23": "R2 U2 R' U' R U' R2",
+      "24": "F U R U' R' F' R U' R'",
+      "25": "R' F R F' R U R'",
+      "26": "R U' R' U' F' U F",
+      "27": "R U' R' U R U' R'",
+      "28": "F' U F U' F' U F",
+      "29": "F' U' F U F' U' F",
+      "30": "R U R' U' R U R'",
+      "31": "R' F R F' R U' R'",
+      "32": "R U' R' U R U' R' U R U' R'",
+      "33": "R U' R' U2 R U' R'",
+      "34": "R U R' U2 R U R'",
+      "35": "R U R' U F' U' F",
+      "36": "F' U' F U' R U R'",
+      "37": "R2 U2 F R2 F' U2 R' U R'",
+      "38": "R U' R' U' R U R' U2 R U' R'",
+      "39": "R U' R' U R U2 R' U R U' R'",
+      "40": "r U' r' U2 r U r' R U R'",
+      "41": "R U' R' r U' r' U2 r U r'"
+    },
+    details: {
+      "1": {
+        family: "Z\xE1kladn\xED vlo\u017Een\xED",
+        order: 3,
+        corner: "LUF",
+        edge: "UF",
+        setup: "R U R'",
+        moves: 3,
+        minHTM: 3,
+        refs: "CGKS",
+        hint: "P\u0159\xEDm\xE9 vlo\u017Een\xED p\u0159es R ve t\u0159ech taz\xEDch. Del\u0161\xED varianty nech a\u017E na zkou\u0161en\xED vlivu na posledn\xED vrstvu.",
+        alternatives: [
+          { algorithm: "U R U2 R'", moves: 4, refs: "S" },
+          { algorithm: "U' R' F R F'", moves: 5, refs: "S" }
+        ]
+      },
+      "2": {
+        family: "Z\xE1kladn\xED vlo\u017Een\xED",
+        order: 4,
+        corner: "BRU",
+        edge: "RU",
+        setup: "F' U' F",
+        moves: 3,
+        minHTM: 3,
+        refs: "CGKS",
+        hint: "P\u0159\xEDm\xE9 vlo\u017Een\xED p\u0159es F ve t\u0159ech taz\xEDch. Uvnit\u0159 je U, u p\u0159\xEDpadu 3 je U'.",
+        alternatives: [
+          { algorithm: "U' F' U2 F", moves: 4, refs: "S" },
+          { algorithm: "U F R' F' R", moves: 5, refs: "S" }
+        ]
+      },
+      "3": {
+        family: "Z\xE1kladn\xED vlo\u017Een\xED",
+        order: 2,
+        corner: "FUR",
+        edge: "LU",
+        setup: "F' U F",
+        moves: 3,
+        minHTM: 3,
+        refs: "CGKS",
+        hint: "Hotov\xFD p\xE1r sta\u010D\xED zasunout t\u0159emi tahy. Druh\xE1 a t\u0159et\xED varianta m\u011Bn\xED v\xFDsledek v horn\xED vrstv\u011B.",
+        alternatives: [
+          { algorithm: "F' U F U F' U F", moves: 7, refs: "V" },
+          { algorithm: "F' U F U2 F R' F' R", moves: 8, refs: "V" }
+        ]
+      },
+      "4": {
+        family: "Z\xE1kladn\xED vlo\u017Een\xED",
+        order: 1,
+        corner: "RFU",
+        edge: "UB",
+        setup: "R U' R'",
+        moves: 3,
+        minHTM: 3,
+        refs: "ACGKS",
+        hint: "Hotov\xFD p\xE1r vlo\u017E\xED\u0161 jedin\xFDm R U R'. Del\u0161\xED varianty maj\xED smysl hlavn\u011B p\u0159i pr\xE1ci s horn\xED vrstvou.",
+        alternatives: [
+          { algorithm: "R U' R' U' R U' R'", moves: 7, refs: "V" },
+          { algorithm: "R U' R' U2 R' F R F'", moves: 8, refs: "V" }
+        ]
+      },
+      "5": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 7,
+        corner: "RUB",
+        edge: "UL",
+        setup: "R U R' U2 R U' R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "Nejd\u0159\xEDv R U R', pak U2 a p\u0159\xEDm\xE9 vlo\u017Een\xED z p\u0159\xEDpadu 1. Vysta\u010D\xED\u0161 s R a U.",
+        alternatives: [
+          { algorithm: "R U R' U' R U2 R'", moves: 7, refs: "S" },
+          { algorithm: "R U R' U R' F R F'", moves: 8, refs: "S" }
+        ]
+      },
+      "6": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 8,
+        corner: "FLU",
+        edge: "BU",
+        setup: "F' U' F U2 F' U F",
+        moves: 7,
+        minHTM: 7,
+        refs: "CGKS",
+        hint: "Stejn\xE1 stavba jako u 5. Zkombinuj 3 a 2 s U2 mezi nimi.",
+        alternatives: [
+          { algorithm: "F' U' F U F' U2 F", moves: 7, refs: "S" },
+          { algorithm: "U2 r U' R' U R U r'", moves: 8, refs: "S" }
+        ]
+      },
+      "7": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 9,
+        corner: "RUB",
+        edge: "UF",
+        setup: "R U R' U2 R U2 R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "CGKS",
+        hint: "Zopakuj U2 po R i po R' a zakon\u010Di vlo\u017Een\xEDm 1.",
+        alternatives: [
+          { algorithm: "R U2 R' U' R U2 R'", moves: 7, refs: "AS" },
+          { algorithm: "R U2 R' U R' F R F'", moves: 8, refs: "S" }
+        ]
+      },
+      "8": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 10,
+        corner: "FLU",
+        edge: "RU",
+        setup: "F' U' F U2 F' U2 F",
+        moves: 7,
+        minHTM: 7,
+        refs: "CGKS",
+        hint: "Stejn\xFD rytmus jako u 7 se dv\u011Bma U2. Kon\u010D\xED vlo\u017Een\xEDm F' U F.",
+        alternatives: [
+          { algorithm: "F' U2 F U F' U2 F", moves: 7, refs: "AS" },
+          { algorithm: "U' r' U2 R2 U R2 U r", moves: 8, refs: "S" }
+        ]
+      },
+      "9": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 6,
+        corner: "RUB",
+        edge: "LU",
+        setup: "F' U F U' R U R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACKS",
+        hint: "Dv\u011B zn\xE1m\xE9 trojice 1 a 3 spojuje U. Nen\xED pot\u0159eba \xFAvodn\xED nastaven\xED.",
+        alternatives: [
+          { algorithm: "U2 F' U' F U' F' U' F", moves: 8, refs: "GKS" },
+          { algorithm: "U' F' U F U F' U' F", moves: 8, refs: "S" }
+        ]
+      },
+      "10": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 5,
+        corner: "BRU",
+        edge: "UF",
+        setup: "R U' R' U' R U' R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "AKS",
+        hint: "Dvakr\xE1t zopakuj R U R' s jedin\xFDm U mezi bloky. V\u0161echny tahy horn\xED st\u011Bny jdou stejn\u011B.",
+        alternatives: [
+          { algorithm: "U' R U' R' U' R U R'", moves: 8, refs: "CGS" },
+          { algorithm: "F' U' F U2 R U R'", moves: 7, refs: "V" }
+        ]
+      },
+      "11": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 21,
+        corner: "RUB",
+        edge: "BU",
+        setup: "F' U F U' R U2 R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGS",
+        hint: "Po R U2 R' sta\u010D\xED U a vlo\u017Een\xED 3. Vyu\u017Eije\u0161 jen R, U a F.",
+        alternatives: [
+          { algorithm: "U F U2 F2 U' F2 U' F'", moves: 8, refs: "S" },
+          { algorithm: "U F' U L' U2 L U2 F", moves: 8, refs: "S" }
+        ]
+      },
+      "12": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 22,
+        corner: "FLU",
+        edge: "UL",
+        setup: "R U' R' U F' U2 F",
+        moves: 7,
+        minHTM: 7,
+        refs: "GKS",
+        hint: "F' U2 F a U' p\u0159iprav\xED vlo\u017Een\xED 4. Krat\u0161\xED na zapamatov\xE1n\xED ne\u017E t\u0159i samostatn\xE9 trojice p\u0159es R.",
+        alternatives: [
+          { algorithm: "U' R' U2 R2 U R2 U R", moves: 8, refs: "KS" },
+          { algorithm: "R U' R' U' R U R' U' R U R'", moves: 11, refs: "S" }
+        ]
+      },
+      "13": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 16,
+        corner: "LUF",
+        edge: "LU",
+        setup: "F' U F U F' U' F",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "Mezi 2 a 3 prove\u010F U'. Pou\u017Eije\u0161 jen F a U, bez z\xE1sahu do spodn\xED vrstvy.",
+        alternatives: [
+          { algorithm: "F2 D' F U' F' D F2", moves: 7, refs: "S" },
+          { algorithm: "U F2 U' F U' F' U2 F2", moves: 8, refs: "S" }
+        ]
+      },
+      "14": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 15,
+        corner: "BRU",
+        edge: "UB",
+        setup: "R U' R' U' R U R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "Mezi 1 a 4 prove\u010F U. Cel\xE9 \u0159e\u0161en\xED z\u016Fst\xE1v\xE1 na R a U.",
+        alternatives: [
+          { algorithm: "R2 D R' U R D' R2", moves: 7, refs: "S" },
+          { algorithm: "U' R2 U R' U R U2 R2", moves: 8, refs: "S" }
+        ]
+      },
+      "15": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 19,
+        corner: "FUR",
+        edge: "UF",
+        setup: "R U' R' U2 F' U' F",
+        moves: 7,
+        minHTM: 7,
+        refs: "GKS",
+        hint: "Spoj 2 a 4 p\u0159es U2. Druh\xE1 varianta pou\u017E\xEDv\xE1 jen R a U, ale m\xE1 o \u010Dty\u0159i tahy v\xEDc.",
+        alternatives: [
+          { algorithm: "R U R' U2 R U' R' U R U' R'", moves: 11, refs: "ACKS" },
+          { algorithm: "U R' F R F' U R U R'", moves: 9, refs: "S" }
+        ]
+      },
+      "16": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 20,
+        corner: "RFU",
+        edge: "RU",
+        setup: "F' U F U2 R U R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "Spoj 1 a 3 p\u0159es U2. V z\xE1kladn\xED verzi vysta\u010D\xED\u0161 s b\u011B\u017En\xFDmi tahy jednotliv\xFDch st\u011Bn.",
+        alternatives: [
+          { algorithm: "F' r' U' F U r F", moves: 7, refs: "S" },
+          { algorithm: "U F R U R' U' F' U R U' R'", moves: 11, refs: "K" }
+        ]
+      },
+      "17": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 17,
+        corner: "URF",
+        edge: "UR",
+        setup: "R U' R' U R U2 R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "Po R U2 R' n\xE1sleduje U' a p\u0159\xEDm\xE9 vlo\u017Een\xED 4. Pozor na opa\u010Dn\xFD sm\u011Br ne\u017E u 19.",
+        alternatives: [
+          { algorithm: "R U2 r' U' R U R2 r", moves: 8, refs: "S" },
+          { algorithm: "U2 R2 U2 F R F' U2 R2", moves: 8, refs: "V" }
+        ]
+      },
+      "18": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 18,
+        corner: "URF",
+        edge: "FU",
+        setup: "F' U F U' F' U2 F",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACGKS",
+        hint: "P\u0159es F' U2 F p\u0159iprav\xED\u0161 p\xE1r, po U ho zasune\u0161 jako v p\u0159\xEDpadu 3.",
+        alternatives: [
+          { algorithm: "U2 F2 U2 R' F' R U2 F2", moves: 8, refs: "S" },
+          { algorithm: "R' F R F' R U' R2 F R F'", moves: 10, refs: "S" }
+        ]
+      },
+      "19": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 11,
+        corner: "UFL",
+        edge: "UR",
+        setup: "R U R' U' R U2 R'",
+        moves: 7,
+        minHTM: 6,
+        refs: "ACGKS",
+        hint: "Dva bloky na R a U se snadno propoj\xED. Druh\xE1 varianta u\u0161et\u0159\xED tah za cenu p\u0159echodu na F.",
+        alternatives: [
+          { algorithm: "R U2 R2 F R F'", moves: 6, refs: "S" },
+          { algorithm: "R U2 R' U2 R U2 R'", moves: 7, refs: "S" }
+        ]
+      },
+      "20": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 12,
+        corner: "UBR",
+        edge: "FU",
+        setup: "F' U' F U F' U2 F",
+        moves: 7,
+        minHTM: 6,
+        refs: "CGKS",
+        hint: "Trojice F' U2 F a F' U F spojuje U'. Druh\xE1 varianta zkracuje postup p\u0159es R.",
+        alternatives: [
+          { algorithm: "F' U2 F2 R' F' R", moves: 6, refs: "S" },
+          { algorithm: "F' U2 F U2 F' U2 F", moves: 7, refs: "S" }
+        ]
+      },
+      "21": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 13,
+        corner: "URF",
+        edge: "UL",
+        setup: "R U' R' U2 R U R'",
+        moves: 7,
+        minHTM: 5,
+        refs: "KS",
+        hint: "Opakuje\u0161 zn\xE1m\xE9 vlo\u017Een\xED p\u0159es R, jen m\u011Bn\xED\u0161 sm\u011Br U. Krat\u0161\xED varianta vy\u017Eaduje pr\xE1ci se zadn\xED st\u011Bnou.",
+        alternatives: [
+          { algorithm: "R B U2 B' R'", moves: 5, refs: "S" },
+          { algorithm: "U2 F' U' F R U R'", moves: 7, refs: "G" }
+        ]
+      },
+      "22": {
+        family: "Oba d\xEDlky naho\u0159e odd\u011Blen\u011B",
+        order: 14,
+        corner: "URF",
+        edge: "BU",
+        setup: "r U' r' U2 r U r'",
+        moves: 7,
+        minHTM: 5,
+        refs: "AS",
+        hint: "Stejn\xFD rytmus jako u 21, tentokr\xE1t se \u0161irok\xFDmi r. Druh\xE1 varianta je krat\u0161\xED, t\u0159et\xED pou\u017E\xEDv\xE1 jen F a U.",
+        alternatives: [
+          { algorithm: "F' L' U2 L F", moves: 5, refs: "KS" },
+          { algorithm: "F' U F U2 F' U' F", moves: 7, refs: "V" }
+        ]
+      },
+      "23": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 23,
+        corner: "ULB",
+        edge: "UB",
+        setup: "R2 U R' U R U2 R2",
+        moves: 7,
+        minHTM: 7,
+        refs: "S",
+        hint: "Sedm tah\u016F na R a U. Zapamatuj si krajn\xED R2 a dv\u011B U' uvnit\u0159.",
+        alternatives: [
+          { algorithm: "U' F R' F' R U R U R'", moves: 9, refs: "S" },
+          { algorithm: "U' R U' R' U' R U' R' U R U' R'", moves: 12, refs: "ACKS" }
+        ]
+      },
+      "24": {
+        family: "Oba d\xEDlky naho\u0159e u sebe",
+        order: 24,
+        corner: "URF",
+        edge: "RU",
+        setup: "R U R' F R U R' U' F'",
+        moves: 9,
+        minHTM: 8,
+        refs: "CKS",
+        hint: "Za\u010Dni stejn\xFDmi \u0161esti tahy jako u OLL 44 a p\u0159idej vlo\u017Een\xED 1. Druh\xE1 varianta je o tah krat\u0161\xED.",
+        alternatives: [
+          { algorithm: "U2 F2 U2 F U F' U F2", moves: 8, refs: "S" },
+          { algorithm: "U' R U R2 F R F' R U' R'", moves: 10, refs: "AS" }
+        ]
+      },
+      "25": {
+        family: "Roh ve slotu",
+        order: 29,
+        corner: "DFR",
+        edge: "UB",
+        setup: "R U' R' F R' F' R",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACS",
+        hint: "Zn\xE1m\xFD blok R' F R F' vyvede roh a p\u0159\xEDmo nav\xE1\u017Ee vlo\u017Een\xED 4.",
+        alternatives: [
+          { algorithm: "F' U F U R U' R'", moves: 7, refs: "GS" },
+          { algorithm: "F' U' F U R U R'", moves: 7, refs: "S" }
+        ]
+      },
+      "26": {
+        family: "Roh ve slotu",
+        order: 30,
+        corner: "DFR",
+        edge: "LU",
+        setup: "F' U' F U R U R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "CKS",
+        hint: "Po 1 n\xE1sleduje U' a vlo\u017Een\xED 2. Nevy\u017Eaduje p\u016Flot\xE1\u010Dky ani ot\xE1\u010Den\xED kostkou.",
+        alternatives: [
+          { algorithm: "R U' R' F R' F' R", moves: 7, refs: "AKS" },
+          { algorithm: "R U R' U' F' U' F", moves: 7, refs: "GS" }
+        ]
+      },
+      "27": {
+        family: "Roh ve slotu",
+        order: 27,
+        corner: "FRD",
+        edge: "UR",
+        setup: "R U R' U' R U R'",
+        moves: 7,
+        minHTM: 6,
+        refs: "ACKS",
+        hint: "Dv\u011B stejn\xE9 trojice R U' R' spojuje U. Druh\xE1 a t\u0159et\xED mo\u017Enost u\u0161et\u0159\xED jeden tah.",
+        alternatives: [
+          { algorithm: "R U' R2 F R F'", moves: 6, refs: "S" },
+          { algorithm: "F' U2 F R U2 R'", moves: 6, refs: "GS" }
+        ]
+      },
+      "28": {
+        family: "Roh ve slotu",
+        order: 28,
+        corner: "RDF",
+        edge: "FU",
+        setup: "F' U' F U F' U' F",
+        moves: 7,
+        minHTM: 6,
+        refs: "CKS",
+        hint: "Dv\u011B stejn\xE9 trojice F' U F spojuje U'. Zkr\xE1cen\xE9 varianty vy\u017Eaduj\xED i pravou st\u011Bnu.",
+        alternatives: [
+          { algorithm: "F' U F2 R' F' R", moves: 6, refs: "S" },
+          { algorithm: "R U2 R' F' U2 F", moves: 6, refs: "GS" }
+        ]
+      },
+      "29": {
+        family: "Roh ve slotu",
+        order: 26,
+        corner: "FRD",
+        edge: "FU",
+        setup: "F' U F U' F' U F",
+        moves: 7,
+        minHTM: 7,
+        refs: "CKS",
+        hint: "Dvakr\xE1t 3 s jedn\xEDm U mezi nimi. Cel\xE9 \u0159e\u0161en\xED prob\xEDh\xE1 jen na F a U.",
+        alternatives: [
+          { algorithm: "U2 R U' R' F' U' F", moves: 7, refs: "GS" },
+          { algorithm: "R' F R F' U R U' R'", moves: 8, refs: "AS" }
+        ]
+      },
+      "30": {
+        family: "Roh ve slotu",
+        order: 25,
+        corner: "RDF",
+        edge: "UR",
+        setup: "R U' R' U R U' R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACKS",
+        hint: "Dvakr\xE1t 4 s jedn\xEDm U' mezi nimi. Prvn\xED \u010Dty\u0159i tahy tvo\u0159\xED zn\xE1m\xFD blok R U R' U'.",
+        alternatives: [
+          { algorithm: "U2 F' U F R U R'", moves: 7, refs: "GS" },
+          { algorithm: "U' R U2 R' U2 R U R'", moves: 8, refs: "S" }
+        ]
+      },
+      "31": {
+        family: "Hrana ve slotu",
+        order: 34,
+        corner: "UBR",
+        edge: "RF",
+        setup: "R U R' F R' F' R",
+        moves: 7,
+        minHTM: 6,
+        refs: "AKS",
+        hint: "R' F R F' a pot\xE9 1. Oproti 25 m\u011Bn\xED\u0161 jen sm\u011Br posledn\xEDho U. Druh\xE1 varianta u\u0161et\u0159\xED tah.",
+        alternatives: [
+          { algorithm: "F' U2 F R U R'", moves: 6, refs: "GS" },
+          { algorithm: "U R U' R' U F' U F", moves: 8, refs: "CKS" }
+        ]
+      },
+      "32": {
+        family: "Hrana ve slotu",
+        order: 33,
+        corner: "UFL",
+        edge: "FR",
+        setup: "R U R' U' R U R' U' R U R'",
+        moves: 11,
+        minHTM: 7,
+        refs: "ACKS",
+        hint: "T\u0159ikr\xE1t R U' R', mezi trojicemi v\u017Edy U. Druh\xE1 mo\u017Enost je o \u010Dty\u0159i tahy krat\u0161\xED, ale zapojuje zadn\xED st\u011Bnu.",
+        alternatives: [
+          { algorithm: "R U' B U2 B' U R'", moves: 7, refs: "V" },
+          { algorithm: "U R2 U2 R2 U' R2 U' R2", moves: 8, refs: "S" }
+        ]
+      },
+      "33": {
+        family: "Hrana ve slotu",
+        order: 32,
+        corner: "RUB",
+        edge: "FR",
+        setup: "R U R' U2 R U R'",
+        moves: 7,
+        minHTM: 6,
+        refs: "ACGKS",
+        hint: "Dvakr\xE1t 1 se spojovac\xEDm U2. Krat\u0161\xED mo\u017Enost pou\u017E\xEDv\xE1 i levou st\u011Bnu.",
+        alternatives: [
+          { algorithm: "F' U2 L' U2 L F", moves: 6, refs: "S" },
+          { algorithm: "R U' R' U' R U2 R'", moves: 7, refs: "S" }
+        ]
+      },
+      "34": {
+        family: "Hrana ve slotu",
+        order: 31,
+        corner: "FLU",
+        edge: "FR",
+        setup: "R U' R' U2 R U' R'",
+        moves: 7,
+        minHTM: 6,
+        refs: "ACKS",
+        hint: "Dvakr\xE1t 4 se spojovac\xEDm U2. Druh\xE1 varianta je krat\u0161\xED, t\u0159et\xED kop\xEDruje stejn\xFD rytmus na F.",
+        alternatives: [
+          { algorithm: "R U2 B U2 B' R'", moves: 6, refs: "S" },
+          { algorithm: "F' U F U2 F' U F", moves: 7, refs: "S" }
+        ]
+      },
+      "35": {
+        family: "Hrana ve slotu",
+        order: 35,
+        corner: "RUB",
+        edge: "RF",
+        setup: "F' U F U' R U' R'",
+        moves: 7,
+        minHTM: 7,
+        refs: "ACKS",
+        hint: "Mezi 4 a 3 sta\u010D\xED jedno U. Alternativy za\u010D\xEDnaj\xED nastaven\xEDm horn\xED vrstvy.",
+        alternatives: [
+          { algorithm: "U' R U R' U' F' U F", moves: 8, refs: "S" },
+          { algorithm: "U' R U R' F R' F' R", moves: 8, refs: "S" }
+        ]
+      },
+      "36": {
+        family: "Hrana ve slotu",
+        order: 36,
+        corner: "FLU",
+        edge: "RF",
+        setup: "R U' R' U F' U F",
+        moves: 7,
+        minHTM: 7,
+        refs: "AKS",
+        hint: "Opa\u010Dn\xE9 po\u0159ad\xED trojic ne\u017E u 35 a mezi nimi U'. Nen\xED t\u0159eba \xFAvodn\xED nastaven\xED.",
+        alternatives: [
+          { algorithm: "U F' U' F U R U' R'", moves: 8, refs: "CGS" },
+          { algorithm: "U F' U' F R' F R F'", moves: 8, refs: "S" }
+        ]
+      },
+      "37": {
+        family: "Oba d\xEDlky ve slotu",
+        order: 41,
+        corner: "DFR",
+        edge: "RF",
+        setup: "R U' R U2 F R2 F' U2 R2",
+        moves: 9,
+        minHTM: 9,
+        refs: "AS",
+        hint: "Kr\xE1tk\xE9 \u0159e\u0161en\xED oto\u010Den\xE9 hrany. Uprost\u0159ed dr\u017E pohromad\u011B F R2 F' mezi dv\u011Bma U2.",
+        alternatives: [
+          { algorithm: "R U' R' U F' U2 F U2 F' U F", moves: 11, refs: "CKS" },
+          { algorithm: "R U' R U2 F R2 F' U2 R2", moves: 9, refs: "S" }
+        ]
+      },
+      "38": {
+        family: "Oba d\xEDlky ve slotu",
+        order: 37,
+        corner: "FRD",
+        edge: "FR",
+        setup: "R U R' U2 R U' R' U R U R'",
+        moves: 11,
+        minHTM: 9,
+        refs: "ACGKS",
+        hint: "Za\u010Dni 1, potom U' a cel\xE9 \u0159e\u0161en\xED 5. Druh\xE1 mo\u017Enost \u0161et\u0159\xED dva tahy.",
+        alternatives: [
+          { algorithm: "R2 U2 R' U' R U' R' U2 R'", moves: 9, refs: "S" },
+          { algorithm: "R U R' U' R U2 R' U' R U R'", moves: 11, refs: "K" }
+        ]
+      },
+      "39": {
+        family: "Oba d\xEDlky ve slotu",
+        order: 38,
+        corner: "RDF",
+        edge: "FR",
+        setup: "R U R' U' R U2 R' U' R U R'",
+        moves: 11,
+        minHTM: 9,
+        refs: "ACGKS",
+        hint: "Stejn\xFD za\u010D\xE1tek i konec R U' R'. Mezi nimi je U R U2 R' U. Druh\xE1 mo\u017Enost \u0161et\u0159\xED dva tahy.",
+        alternatives: [
+          { algorithm: "R U2 R U R' U R U2 R2", moves: 9, refs: "S" },
+          { algorithm: "R U R' U2 R U' R' U R U R'", moves: 11, refs: "S" }
+        ]
+      },
+      "40": {
+        family: "Oba d\xEDlky ve slotu",
+        order: 39,
+        corner: "FRD",
+        edge: "RF",
+        setup: "R U' R' r U' r' U2 r U r'",
+        moves: 10,
+        minHTM: 8,
+        refs: "AS",
+        hint: "Nejd\u0159\xEDv cel\xFD p\u0159\xEDpad 22 a pak 4. Krat\u0161\xED varianta m\xEDsto \u0161irok\xFDch tah\u016F zapojuje L.",
+        alternatives: [
+          { algorithm: "F' L' U2 L F R U R'", moves: 8, refs: "S" },
+          { algorithm: "R F U R U' R' F' U' R'", moves: 9, refs: "S" }
+        ]
+      },
+      "41": {
+        family: "Oba d\xEDlky ve slotu",
+        order: 40,
+        corner: "RDF",
+        edge: "RF",
+        setup: "r U' r' U2 r U r' R U R'",
+        moves: 10,
+        minHTM: 8,
+        refs: "AS",
+        hint: "Nejd\u0159\xEDv 1 a pak cel\xFD p\u0159\xEDpad 22. Proti 40 se m\u011Bn\xED po\u0159ad\xED blok\u016F i sm\u011Br U v kr\xE1tk\xE9 trojici.",
+        alternatives: [
+          { algorithm: "R U' R' F' L' U2 L F", moves: 8, refs: "S" },
+          { algorithm: "R U F R U R' U' F' R'", moves: 9, refs: "S" }
+        ]
+      }
+    }
+  };
 
   // research/oll.json
   var oll_default = {
@@ -258,7 +952,7 @@
     Gc: "R2 U' R U' R U R' U R2 D' U R U' R' D",
     Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'"
   });
-  var sets = [{ id: "pll", label: "PLL", cases: pll }, oll_default];
+  var sets = [{ id: "pll", label: "PLL", cases: pll }, oll_default, f2l_default];
   function createCatalog(groups = sets) {
     const entries = /* @__PURE__ */ new Map();
     for (const group of groups) {
@@ -273,6 +967,11 @@
           name,
           label: group.id === "pll" ? name + " perm" : (group.label ? group.label + " " : "") + name,
           family: details?.family,
+          setup: details?.setup,
+          alternatives: details?.alternatives,
+          hint: details?.hint,
+          order: details?.order,
+          minHTM: details?.minHTM,
           difficulty,
           difficultyReason: details?.difficultyReason,
           difficultyLabel: group.guide?.difficultyScale?.[difficulty]?.split(" \u2013 ")[0],
@@ -293,6 +992,13 @@
 
   // src/renderer.js
   function paintPreview(canvas, state, group) {
+    if (group === "f2l") {
+      canvas.width = canvas.height = 160;
+      const ctx3 = canvas.getContext("2d");
+      ctx3.setTransform(30, 0, 0, -30, 80, 80);
+      paintView(ctx3, state, -Math.PI / 4, 0.67, null, true);
+      return;
+    }
     const oll = group === "oll";
     const yellow = palette[1][1];
     const step2 = oll ? 25 : 23;
@@ -334,9 +1040,10 @@
     yaw: yaw2,
     pitch: pitch2,
     split: split2 = 0.6,
-    dual: dual2 = true
+    dual: dual2 = true,
+    slot = null,
+    maskLastLayer = false
   }) {
-    const slot = $("pair").checked ? $("slot").value : null;
     const w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(devicePixelRatio, 2);
     if (!w || !h) return;
     if (cv2.width !== Math.round(w * r) || cv2.height !== Math.round(h * r)) {
@@ -349,7 +1056,7 @@
     const state = f ? move(states2[i], ts2[i], phase) : states2[i];
     function drawAt(x, angle, scale) {
       ctx2.setTransform(scale, 0, 0, -scale, x * r, h * r / 2);
-      paintView(ctx2, state, angle, pitch2, slot);
+      paintView(ctx2, state, angle, pitch2, slot, maskLastLayer);
     }
     if (!dual2) {
       const angle = split2 < 0.5 ? yaw2 + Math.PI : yaw2;
@@ -360,11 +1067,11 @@
     drawAt(w * split2 / 2, yaw2, base * split2);
     drawAt(w * (1 + split2) / 2, yaw2 + Math.PI, base * (1 - split2));
   }
-  function paintView(ctx2, state, yaw2, pitch2, slot) {
+  function paintView(ctx2, state, yaw2, pitch2, slot, maskLastLayer = false) {
     const faces = [];
     const view = (v) => rot(rot(v, 1, yaw2), 0, pitch2);
     for (const o of state) {
-      let p = view(o.p), b = o.basis.map(view), [x, y, z] = o.home, fade = slot !== null && !(y <= 0 && [x, z].join() === slot);
+      let p = view(o.p), b = o.basis.map(view), [x, y, z] = o.home, fade = maskLastLayer ? y === 1 && (x !== 0 || z !== 0) : slot !== null && !(y <= 0 && [x, z].join() === slot);
       for (let a = 0; a < 3; a++) {
         let n = b[a], sign = Math.sign(n[2]);
         if (Math.abs(n[2]) < 1e-3) continue;
@@ -407,11 +1114,13 @@
   var ctx = cv.getContext("2d");
   var dlg = $("editor");
   var difficultyDialog = $("difficultyDialog");
+  var hintDialog = $("hintDialog");
   var input = $("notation");
   var catalog = createCatalog();
   var lastCase = /* @__PURE__ */ new Map([
     ["pll", "pll/Rb"],
-    ["oll", "oll/1"]
+    ["oll", "oll/1"],
+    ["f2l", "f2l/1"]
   ]);
   var activeGroup;
   var activeId;
@@ -447,7 +1156,8 @@
     button.dataset.practice = String(practice);
     button.title = selecting ? (practice ? "Odebrat z procvi\u010Dov\xE1n\xED \xB7 " : "P\u0159idat k procvi\u010Den\xED \xB7 ") + label : label + (practice ? " \xB7 K procvi\u010Den\xED" : "");
     button.setAttribute("aria-label", button.title);
-    const optionLabel = (practice ? "\u2691 " : "") + name + (item.difficulty ? " \xB7 " + item.difficulty + "/5" : "");
+    const optionName = item.group === "f2l" ? item.name + " \xB7 " + item.family : name;
+    const optionLabel = (practice ? "\u2691 " : "") + optionName + (item.difficulty ? " \xB7 " + item.difficulty + "/5" : "");
     if (option.textContent !== optionLabel) option.textContent = optionLabel;
     if (id === activeId) {
       $("learned").checked = checkbox.checked;
@@ -493,7 +1203,22 @@
   $("practice").onclick = () => selectCases(!selecting);
   $("learned").onchange = () => setLearned(activeId, $("learned").checked);
   function draw() {
-    paint({ cv, ctx, ts, states, pos, yaw, pitch, split, dual });
+    const f2l = catalog.get(activeId).group === "f2l";
+    const focus = f2l ? $("focusPair").checked : $("pair").checked;
+    const slot = !f2l && focus ? $("slot").value : null;
+    paint({
+      cv,
+      ctx,
+      ts,
+      states,
+      pos,
+      yaw,
+      pitch,
+      split,
+      dual,
+      slot,
+      maskLastLayer: f2l && focus
+    });
   }
   var ts;
   var states;
@@ -502,7 +1227,8 @@
   var last = 0;
   var repeat = false;
   var wait = 0;
-  var dual = true;
+  var lastLayerDual = true;
+  var dual;
   var split;
   var yaw;
   var pitch;
@@ -524,7 +1250,8 @@
     let i = Math.floor(pos);
     $("bar").value = i;
     $("bar").style.setProperty("--progress", 100 * i / ts.length + "%");
-    const done = catalog.get(activeId).group === "oll" ? "OLL hotovo" : "Slo\u017Eeno";
+    const group = catalog.get(activeId).group;
+    const done = group === "f2l" ? "P\xE1r vlo\u017Een" : group === "oll" ? "OLL hotovo" : "Slo\u017Eeno";
     $("count").textContent = pos === ts.length ? `${done} \xB7 ${ts.length} / ${ts.length}` : `Tah ${i + 1} z ${ts.length}`;
     $("prev").disabled = pos <= 0;
     $("next").disabled = pos >= ts.length;
@@ -570,6 +1297,7 @@
     if (activeGroup === group) return;
     if (selecting) selectCases(false);
     activeGroup = group;
+    setDual(group !== "f2l" && lastLayerDual);
     $("library").dataset.group = group;
     for (const set of sets)
       $(set.id).setAttribute("aria-pressed", set.id === group);
@@ -587,8 +1315,30 @@
     const item = catalog.get(id);
     activeId = id;
     if (id !== CUSTOM) lastCase.set(item.group, id);
-    ts = parse(item.algorithm);
-    states = frames(ts);
+    const f2l = item.group === "f2l";
+    $("pairTools").hidden = f2l;
+    $("f2lTools").hidden = !f2l;
+    $("solutions").hidden = !f2l;
+    $("variants").replaceChildren();
+    const choices = [
+      item.algorithm,
+      ...(item.alternatives ?? []).map((a) => a.algorithm)
+    ].map(parse);
+    if (f2l) {
+      choices.forEach((turns, i) => {
+        const button = document.createElement("button");
+        const rank = document.createElement("span");
+        rank.textContent = String(i + 1);
+        const length = moveCount(turns.length);
+        button.append(rank, length);
+        button.title = (i === 0 ? "Doporu\u010Den\xE1 varianta 1" : "Varianta " + (i + 1)) + " \xB7 " + length;
+        button.setAttribute("aria-label", button.title);
+        button.onclick = () => loadVariant(turns, i);
+        $("variants").append(button);
+      });
+    }
+    resetView();
+    loadVariant(choices[0], 0);
     $("name").textContent = item.label;
     $("family").textContent = item.family ?? "";
     const difficulty = $("difficulty");
@@ -604,6 +1354,16 @@
     if (id !== CUSTOM) paintPreview($("pickedPreview"), states[0], item.group);
     $("pick").value = id;
     for (const caseId of caseControls.keys()) refreshCase(caseId);
+  }
+  function moveCount(n) {
+    return n + (n === 1 ? " tah" : n < 5 ? " tahy" : " tah\u016F");
+  }
+  function loadVariant(turns, index) {
+    ts = turns;
+    states = frames(ts, caseControls.get(activeId).initial);
+    Array.from($("variants").children).forEach((button, i) => {
+      button.setAttribute("aria-pressed", index === i);
+    });
     $("moves").replaceChildren(
       ...ts.map((t, i) => {
         let b = document.createElement("button");
@@ -614,7 +1374,6 @@
       })
     );
     $("bar").max = ts.length;
-    resetView();
     seek(0);
   }
   function add(item) {
@@ -626,10 +1385,15 @@
       number.textContent = item.name;
       b.append(number);
     } else b.textContent = item.name;
+    let initial;
     if (item.id !== CUSTOM) {
       const preview = document.createElement("canvas");
       preview.setAttribute("aria-hidden", "true");
-      paintPreview(preview, frames(parse(item.algorithm))[0], item.group);
+      initial = initialState(
+        parse(item.algorithm),
+        item.setup && parse(item.setup)
+      );
+      paintPreview(preview, initial, item.group);
       b.prepend(preview);
     }
     b.dataset.id = item.id;
@@ -649,6 +1413,7 @@
     tile.append(b, checkbox);
     caseControls.set(item.id, {
       tile,
+      initial,
       button: b,
       checkbox,
       option,
@@ -661,20 +1426,25 @@
   }
   $("pick").onchange = (e) => choose(e.target.value);
   $("bar").oninput = (e) => seek(+e.target.value);
-  $("dual").onclick = () => {
-    dual = !dual;
+  function setDual(enabled) {
+    dual = enabled;
     $("dual").setAttribute("aria-pressed", dual);
     $("dual").title = dual ? "Vypnout dvojit\xFD pohled" : "Zapnout dvojit\xFD pohled";
     cv.setAttribute(
       "aria-label",
       dual ? "Dva oto\u010Dn\xE9 pohledy na stejnou kostku z protilehl\xFDch stran" : "Oto\u010Dn\xE1 3D kostka"
     );
+  }
+  $("dual").onclick = () => {
+    setDual(!dual);
+    if (activeGroup !== "f2l") lastLayerDual = dual;
     draw();
   };
   $("home").onclick = () => {
     resetView();
     update();
   };
+  $("focusPair").onchange = draw;
   $("pair").onchange = draw;
   $("slot").onchange = () => {
     $("pair").checked = true;
@@ -748,6 +1518,16 @@
     draw();
   };
   cv.onlostpointercapture = () => drag = null;
+  $("hint").onclick = () => {
+    const item = catalog.get(activeId);
+    run(0);
+    $("hintTitle").textContent = item.label + " \xB7 " + item.family;
+    $("hintText").textContent = item.hint;
+    $("hintOrder").textContent = item.order + ".";
+    $("hintMinimum").textContent = moveCount(item.minHTM);
+    hintDialog.showModal();
+  };
+  $("closeHint").onclick = () => hintDialog.close();
   $("difficulty").onclick = () => {
     const item = catalog.get(activeId);
     if (!item.difficulty) return;
@@ -762,7 +1542,7 @@
   $("edit").onclick = () => {
     if (selecting) selectCases(false);
     run(0);
-    input.value = catalog.get(activeId).algorithm;
+    input.value = ts.join(" ");
     $("err").textContent = "";
     dlg.showModal();
     input.select();
@@ -793,7 +1573,7 @@
     dlg.close();
   };
   function onKey(e) {
-    if (difficultyDialog.open) return;
+    if (difficultyDialog.open || hintDialog.open) return;
     if (selecting) {
       if (e.key === "Escape" && !$("menu").open && !dlg.open) {
         selectCases(false);
@@ -835,6 +1615,7 @@
     drag = null;
     if (dlg.open) dlg.close();
     if (difficultyDialog.open) difficultyDialog.close();
+    if (hintDialog.open) hintDialog.close();
     canvasSize.disconnect();
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onVisibilityChange);

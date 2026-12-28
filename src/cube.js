@@ -93,12 +93,21 @@ export function move(state, t, f = 1) {
       : o,
   );
 }
-// Walk backwards from solved, then cache every complete turn for seeking.
-export function frames(ts) {
-  let s = start(),
-    arr = [];
-  for (let t of [...ts].reverse()) s = move(s, t, -1);
-  arr.push(s);
+// F2L variants share a setup even when they leave different last layers.
+// Without an explicit setup we still walk backwards from solved.
+export function initialState(ts, setup) {
+  let s = start();
+  if (setup) {
+    for (const t of setup) s = move(s, t);
+  } else {
+    for (const t of [...ts].reverse()) s = move(s, t, -1);
+  }
+  return s;
+}
+
+export function frames(ts, initial = initialState(ts)) {
+  let s = initial;
+  const arr = [s];
   for (let t of ts) arr.push((s = move(s, t)));
   return arr;
 }

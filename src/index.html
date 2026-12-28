@@ -115,6 +115,7 @@
                 <span id="pllTotal" class="total" role="img"
                   ><span id="pllLearnedCount"></span>/<span
                     id="pllRemainingCount"
+                    class="remaining"
                   ></span
                 ></span>
               </button>
@@ -123,19 +124,18 @@
                 <span id="ollTotal" class="total" role="img"
                   ><span id="ollLearnedCount"></span>/<span
                     id="ollRemainingCount"
+                    class="remaining"
                   ></span
                 ></span>
               </button>
-              <button
-                disabled
-                title="Připravujeme"
-                aria-label="F2L – připravujeme"
-              >
+              <button id="f2l" aria-pressed="false" aria-controls="cases">
                 F2L
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="10" width="14" height="11" rx="2" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
+                <span id="f2lTotal" class="total" role="img"
+                  ><span id="f2lLearnedCount"></span>/<span
+                    id="f2lRemainingCount"
+                    class="remaining"
+                  ></span
+                ></span>
               </button>
             </div>
             <div class="mobile-case">
@@ -261,6 +261,14 @@
                   >Zápis<input type="checkbox" id="show" checked
                 /></label>
               </div>
+              <div id="solutions" hidden>
+                <span>Varianta</span>
+                <div
+                  id="variants"
+                  role="group"
+                  aria-label="Varianta řešení"
+                ></div>
+              </div>
               <div id="moves" role="group" aria-label="Tahy algoritmu"></div>
             </div>
           </article>
@@ -270,7 +278,25 @@
               >Vyber algoritmy a potvrď vlajkou.</small
             >
 
-            <div class="pair panel">
+            <div id="f2lTools" class="pair panel" hidden>
+              <label class="toggle"
+                ><input id="focusPair" type="checkbox" checked />Zvýraznit pravý
+                přední pár</label
+              >
+              <button
+                id="hint"
+                aria-haspopup="dialog"
+                aria-controls="hintDialog"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9ZM10 21h4"
+                  />
+                </svg>
+                Jak na to
+              </button>
+            </div>
+            <div id="pairTools" class="pair panel">
               <label class="toggle"
                 ><input id="pair" type="checkbox" />Zvýraznit F2L pár</label
               >
@@ -328,6 +354,36 @@
         <span data-level="5">5</span>
       </div>
       <p id="difficultyReason"></p>
+    </dialog>
+    <dialog
+      id="hintDialog"
+      closedby="any"
+      aria-labelledby="hintTitle"
+      aria-describedby="hintText"
+    >
+      <div class="menu-heading">
+        <h2 id="hintTitle"></h2>
+        <button
+          id="closeHint"
+          class="icon"
+          aria-label="Zavřít nápovědu"
+          autofocus
+        >
+          <svg aria-hidden="true"><use href="#cross" /></svg>
+        </button>
+      </div>
+      <h3>Doporučená varianta 1</h3>
+      <p id="hintText"></p>
+      <dl>
+        <div>
+          <dt>Pořadí učení</dt>
+          <dd id="hintOrder"></dd>
+        </div>
+        <div>
+          <dt>Minimum bez širokých tahů</dt>
+          <dd id="hintMinimum"></dd>
+        </div>
+      </dl>
     </dialog>
     <dialog id="editor" aria-labelledby="editTitle">
       <div class="menu-heading">

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import f2l from "../research/f2l.json" with { type: "json" };
 import oll from "../research/oll.json" with { type: "json" };
 import { createCatalog } from "../src/catalog.js";
 import { parse } from "../src/cube.js";
@@ -350,7 +351,125 @@ test("Navigace a přehrávač", async (t) => {
   );
 
   await t.test(
-    "Všech 21 PLL a 57 OLL má správný zápis a lze vybrat kterýkoliv tah",
+    "F2L vždy začíná jedním pohledem a zachová nastavení PLL a OLL",
+    () => {
+      const dual = () => nodes.dual["aria-pressed"];
+      assert.equal(dual(), "true");
+      nodes.f2l.click();
+      assert.equal(dual(), "false");
+      assert.equal(nodes.dual.title, "Zapnout dvojitý pohled");
+      nodes.oll.click();
+      assert.equal(dual(), "true");
+      nodes.f2l.click();
+      assert.equal(dual(), "false");
+      nodes.dual.click();
+      nodes.cases.children[1].children[0].click();
+      nodes.variants.children[1].click();
+      assert.equal(dual(), "true");
+      nodes.pll.click();
+      nodes.dual.click();
+      nodes.f2l.click();
+      assert.equal(dual(), "false");
+      nodes.dual.click();
+      nodes.oll.click();
+      assert.equal(dual(), "false");
+      nodes.dual.click();
+      nodes.f2l.click();
+      nodes.cases.children[0].children[0].click();
+      nodes.pll.click();
+    },
+  );
+
+  await t.test(
+    "F2L ukládá Umím a Procvičit za celý případ nezávisle na ostatních sadách",
+    () => {
+      nodes.f2l.click();
+      assert.equal(nodes.cases.children.length, 41);
+      assert.equal(nodes.pick.value, "f2l/1");
+      assert.equal(nodes.difficulty.hidden, true);
+      assert.equal(nodes.pairTools.hidden, true);
+      assert.equal(nodes.f2lTools.hidden, false);
+      assert.equal(nodes.solutions.hidden, false);
+      const [button, learned] = nodes.cases.children[26].children;
+      button.click();
+      assert.equal(learned.checked, false);
+      assert.equal(nodes.pick.dataset.practice, "false");
+      nodes.practice.click();
+      button.click();
+      nodes.practice.click();
+      assert.equal(nodes.f2lRemainingCount.textContent, "41");
+      assert.equal(localStorage.getItem("tpt.practice.v1.f2l/27"), "1");
+      learned.checked = true;
+      learned.onchange();
+      nodes.variants.children[2].click();
+      assert.equal(nodes.learned.checked, true);
+      assert.equal(nodes.pick.dataset.practice, "true");
+      assert.equal(localStorage.getItem("tpt.learned.v1.f2l/27"), "1");
+      assert.equal(nodes.f2lLearnedCount.textContent, "1");
+      assert.equal(nodes.f2lRemainingCount.textContent, "40");
+      assert.equal(nodes.ollRemainingCount.textContent, "56");
+      assert.equal(nodes.pllRemainingCount.textContent, "19");
+      nodes.pll.click();
+      assert.equal(nodes.pairTools.hidden, false);
+      assert.equal(nodes.f2lTools.hidden, true);
+      assert.equal(nodes.solutions.hidden, true);
+      nodes.f2l.click();
+      assert.equal(nodes.pick.value, "f2l/27");
+      assert.equal(nodes.learned.checked, true);
+      nodes.pll.click();
+    },
+  );
+
+  await t.test(
+    "Změna varianty zastaví animaci, načte správný zápis a nápověda zachová pozici",
+    () => {
+      nodes.f2l.click();
+      for (const [n, data] of Object.entries(f2l.details)) {
+        nodes.cases.children[n - 1].children[0].click();
+        const variants = nodes.variants.children;
+        assert.equal(variants.length, 3);
+        assert.equal(variants[0]["aria-pressed"], "true");
+        for (const [i, alt] of data.alternatives.entries()) {
+          nodes.moves.children[1].click();
+          nodes.play.click();
+          frames(2);
+          variants[i + 1].click();
+          assert.equal(running(), false);
+          assert.equal(variants[i]["aria-pressed"], "false");
+          assert.equal(variants[i + 1]["aria-pressed"], "true");
+          assert.equal(nodes.bar.value, 0);
+          assert.equal(nodes.bar.max, alt.moves);
+          assert.deepEqual(
+            nodes.moves.children.map((b) => b.textContent),
+            parse(alt.algorithm),
+          );
+          nodes.edit.click();
+          assert.equal(nodes.notation.value, alt.algorithm);
+          nodes.cancel.click();
+        }
+        nodes.moves.children[1].click();
+        nodes.play.click();
+        nodes.hint.click();
+        assert.equal(running(), false);
+        assert.equal(key("Space"), false);
+        assert.equal(nodes.hintText.textContent, data.hint);
+        assert.equal(nodes.hintOrder.textContent, data.order + ".");
+        nodes.closeHint.click();
+        assert.equal(nodes.bar.value, 1);
+      }
+      nodes.play.click();
+      frames(160);
+      assert.match(nodes.count.textContent, /^Pár vložen/);
+      nodes.hint.click();
+      navigate("#domu");
+      assert.equal(nodes.hintDialog.open, false);
+      navigate("#algoritmy");
+      nodes.pll.click();
+    },
+  );
+
+  await t.test(
+    "Všech 21 PLL, 57 OLL a 41 F2L má správný zápis a lze vybrat kterýkoliv tah",
     () => {
       for (const item of createCatalog().values()) {
         nodes[item.group].click();

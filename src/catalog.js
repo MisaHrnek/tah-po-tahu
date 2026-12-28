@@ -1,3 +1,4 @@
+import f2l from "../research/f2l.json" with { type: "json" };
 import oll from "../research/oll.json" with { type: "json" };
 
 // The complete sequences include any final U adjustment. The inverse sets
@@ -26,7 +27,7 @@ export const pll = Object.freeze({
   Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
 });
 // IDs are independent of labels. Never add user input to the built-in sets.
-export const sets = [{ id: "pll", label: "PLL", cases: pll }, oll];
+export const sets = [{ id: "pll", label: "PLL", cases: pll }, oll, f2l];
 export function createCatalog(groups = sets) {
   const entries = new Map();
   for (const group of groups) {
@@ -44,6 +45,11 @@ export function createCatalog(groups = sets) {
             ? name + " perm"
             : (group.label ? group.label + " " : "") + name,
         family: details?.family,
+        setup: details?.setup,
+        alternatives: details?.alternatives,
+        hint: details?.hint,
+        order: details?.order,
+        minHTM: details?.minHTM,
         difficulty,
         difficultyReason: details?.difficultyReason,
         difficultyLabel:

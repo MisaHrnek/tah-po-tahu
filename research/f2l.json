@@ -1,0 +1,438 @@
+{
+  "id": "f2l",
+  "label": "F2L",
+  "guide": {
+    "catalog": "Použij id, label a cases jako sadu pro createCatalog v src/catalog.js. ID f2l/1 až f2l/41, číslování dle CubeSensei FR. Jiné zdroje mohou stejný případ číslovat jinak.",
+    "scope": "Poslední pár do pravého předního slotu FR. Kříž dole a zbývající tři páry jsou složené. Polohy lišící se jen otočením U patří k sobě. Vynecháváme už vyřešený pár.",
+    "orientation": "Žlutá nahoře, zelená vpředu, bílá dole. Malé r značí dvě pravé vrstvy. Úvodní tahy U u alternativ patří do řešení.",
+    "pieces": "corner udává, kam míří samolepky rohu v pořadí D, F, R podle jejich cílových stěn. edge obdobně pro hranu v pořadí F, R. Složený pár má corner = DFR a edge = FR.",
+    "ranking": "První volbou je cases[n]. Druhé a třetí místo mají postupně details[n].alternatives[0] a [1]. Hodnotím délku, návaznost známých bloků a pohodlné provedení bez rotací. Pořadí je doporučení, rychlost závisí na hráči.",
+    "playback": "Všechny tři varianty začínají ze stejné pozice. Tu získáš ze složené kostky pomocí setup, tedy inverze cases[n]. Při přepínání variant zachovej tento výchozí stav a aplikuj na něj tahy zvolené varianty. Samostatné volání frames pro každou variantu by změnilo poslední vrstvu.",
+    "goal": "Cílem je složit celý pár, zachovat kříž, zbývající tři páry i polohu středů. Výsledek poslední vrstvy je libovolný.",
+    "length": "moves počítá tahy zápisu včetně úvodního nastavení. Půlotáčka i široký tah se počítají po jednom. minHTM je přesné minimum ze zobrazené pozice při použití pouze vnějších stěn U D F B R L včetně půlotáček a inverzí. Mezi třemi možnostmi je vždy alespoň jedno takové nejkratší řešení.",
+    "method": "Minimum bylo ověřeno obousměrným prohledáváním pozic a orientací 12 dílků F2L do hloubek 5 a 4. Pro všechny případy stačilo nejvýše 9 tahů. Široké tahy jsou z výpočtu minima vyloučeny.",
+    "sources": "refs uvádí zdroje shodné sekvence po přepočtu rotací, směru půlotáček a výchozího natočení U. V označuje variantu nalezenou vlastním prohledáváním. Pole order udává doporučené pořadí učení. Čísla v hint odkazují na F2L, pokud není uvedeno OLL."
+  },
+  "sources": {
+    "S": "https://cubesensei.com/algorithms/f2l",
+    "K": "https://www.cubeskills.com/uploads/pdf/tutorials/f2l-algorithms-different-slot-positions.pdf",
+    "A": "https://cubingapp.com/algorithms/F2L",
+    "C": "https://cubeling.app/learn/3x3/algorithms/f2l/",
+    "G": "https://cubeguide.app/learn/f2l/",
+    "V": "Vlastní vyhledávání a kontrola na modelu src/cube.js"
+  },
+  "cases": {
+    "1": "R U' R'",
+    "2": "F' U F",
+    "3": "F' U' F",
+    "4": "R U R'",
+    "5": "R U R' U2 R U' R'",
+    "6": "F' U' F U2 F' U F",
+    "7": "R U2 R' U2 R U' R'",
+    "8": "F' U2 F U2 F' U F",
+    "9": "R U' R' U F' U' F",
+    "10": "R U R' U R U R'",
+    "11": "R U2 R' U F' U' F",
+    "12": "F' U2 F U' R U R'",
+    "13": "F' U F U' F' U' F",
+    "14": "R U' R' U R U R'",
+    "15": "F' U F U2 R U R'",
+    "16": "R U' R' U2 F' U' F",
+    "17": "R U2 R' U' R U R'",
+    "18": "F' U2 F U F' U' F",
+    "19": "R U2 R' U R U' R'",
+    "20": "F' U2 F U' F' U F",
+    "21": "R U' R' U2 R U R'",
+    "22": "r U' r' U2 r U r'",
+    "23": "R2 U2 R' U' R U' R2",
+    "24": "F U R U' R' F' R U' R'",
+    "25": "R' F R F' R U R'",
+    "26": "R U' R' U' F' U F",
+    "27": "R U' R' U R U' R'",
+    "28": "F' U F U' F' U F",
+    "29": "F' U' F U F' U' F",
+    "30": "R U R' U' R U R'",
+    "31": "R' F R F' R U' R'",
+    "32": "R U' R' U R U' R' U R U' R'",
+    "33": "R U' R' U2 R U' R'",
+    "34": "R U R' U2 R U R'",
+    "35": "R U R' U F' U' F",
+    "36": "F' U' F U' R U R'",
+    "37": "R2 U2 F R2 F' U2 R' U R'",
+    "38": "R U' R' U' R U R' U2 R U' R'",
+    "39": "R U' R' U R U2 R' U R U' R'",
+    "40": "r U' r' U2 r U r' R U R'",
+    "41": "R U' R' r U' r' U2 r U r'"
+  },
+  "details": {
+    "1": {
+      "family":"Základní vložení","order":3,"corner":"LUF","edge":"UF",
+      "setup":"R U R'","moves":3,"minHTM":3,"refs":"CGKS",
+      "hint":"Přímé vložení přes R ve třech tazích. Delší varianty nech až na zkoušení vlivu na poslední vrstvu.",
+      "alternatives": [
+        {"algorithm":"U R U2 R'","moves":4,"refs":"S"},
+        {"algorithm":"U' R' F R F'","moves":5,"refs":"S"}
+      ]
+    },
+    "2": {
+      "family":"Základní vložení","order":4,"corner":"BRU","edge":"RU",
+      "setup":"F' U' F","moves":3,"minHTM":3,"refs":"CGKS",
+      "hint":"Přímé vložení přes F ve třech tazích. Uvnitř je U, u případu 3 je U'.",
+      "alternatives": [
+        {"algorithm":"U' F' U2 F","moves":4,"refs":"S"},
+        {"algorithm":"U F R' F' R","moves":5,"refs":"S"}
+      ]
+    },
+    "3": {
+      "family":"Základní vložení","order":2,"corner":"FUR","edge":"LU",
+      "setup":"F' U F","moves":3,"minHTM":3,"refs":"CGKS",
+      "hint":"Hotový pár stačí zasunout třemi tahy. Druhá a třetí varianta mění výsledek v horní vrstvě.",
+      "alternatives": [
+        {"algorithm":"F' U F U F' U F","moves":7,"refs":"V"},
+        {"algorithm":"F' U F U2 F R' F' R","moves":8,"refs":"V"}
+      ]
+    },
+    "4": {
+      "family":"Základní vložení","order":1,"corner":"RFU","edge":"UB",
+      "setup":"R U' R'","moves":3,"minHTM":3,"refs":"ACGKS",
+      "hint":"Hotový pár vložíš jediným R U R'. Delší varianty mají smysl hlavně při práci s horní vrstvou.",
+      "alternatives": [
+        {"algorithm":"R U' R' U' R U' R'","moves":7,"refs":"V"},
+        {"algorithm":"R U' R' U2 R' F R F'","moves":8,"refs":"V"}
+      ]
+    },
+    "5": {
+      "family":"Oba dílky nahoře odděleně","order":7,"corner":"RUB","edge":"UL",
+      "setup":"R U R' U2 R U' R'","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Nejdřív R U R', pak U2 a přímé vložení z případu 1. Vystačíš s R a U.",
+      "alternatives": [
+        {"algorithm":"R U R' U' R U2 R'","moves":7,"refs":"S"},
+        {"algorithm":"R U R' U R' F R F'","moves":8,"refs":"S"}
+      ]
+    },
+    "6": {
+      "family":"Oba dílky nahoře odděleně","order":8,"corner":"FLU","edge":"BU",
+      "setup":"F' U' F U2 F' U F","moves":7,"minHTM":7,"refs":"CGKS",
+      "hint":"Stejná stavba jako u 5. Zkombinuj 3 a 2 s U2 mezi nimi.",
+      "alternatives": [
+        {"algorithm":"F' U' F U F' U2 F","moves":7,"refs":"S"},
+        {"algorithm":"U2 r U' R' U R U r'","moves":8,"refs":"S"}
+      ]
+    },
+    "7": {
+      "family":"Oba dílky nahoře odděleně","order":9,"corner":"RUB","edge":"UF",
+      "setup":"R U R' U2 R U2 R'","moves":7,"minHTM":7,"refs":"CGKS",
+      "hint":"Zopakuj U2 po R i po R' a zakonči vložením 1.",
+      "alternatives": [
+        {"algorithm":"R U2 R' U' R U2 R'","moves":7,"refs":"AS"},
+        {"algorithm":"R U2 R' U R' F R F'","moves":8,"refs":"S"}
+      ]
+    },
+    "8": {
+      "family":"Oba dílky nahoře odděleně","order":10,"corner":"FLU","edge":"RU",
+      "setup":"F' U' F U2 F' U2 F","moves":7,"minHTM":7,"refs":"CGKS",
+      "hint":"Stejný rytmus jako u 7 se dvěma U2. Končí vložením F' U F.",
+      "alternatives": [
+        {"algorithm":"F' U2 F U F' U2 F","moves":7,"refs":"AS"},
+        {"algorithm":"U' r' U2 R2 U R2 U r","moves":8,"refs":"S"}
+      ]
+    },
+    "9": {
+      "family":"Oba dílky nahoře odděleně","order":6,"corner":"RUB","edge":"LU",
+      "setup":"F' U F U' R U R'","moves":7,"minHTM":7,"refs":"ACKS",
+      "hint":"Dvě známé trojice 1 a 3 spojuje U. Není potřeba úvodní nastavení.",
+      "alternatives": [
+        {"algorithm":"U2 F' U' F U' F' U' F","moves":8,"refs":"GKS"},
+        {"algorithm":"U' F' U F U F' U' F","moves":8,"refs":"S"}
+      ]
+    },
+    "10": {
+      "family":"Oba dílky nahoře odděleně","order":5,"corner":"BRU","edge":"UF",
+      "setup":"R U' R' U' R U' R'","moves":7,"minHTM":7,"refs":"AKS",
+      "hint":"Dvakrát zopakuj R U R' s jediným U mezi bloky. Všechny tahy horní stěny jdou stejně.",
+      "alternatives": [
+        {"algorithm":"U' R U' R' U' R U R'","moves":8,"refs":"CGS"},
+        {"algorithm":"F' U' F U2 R U R'","moves":7,"refs":"V"}
+      ]
+    },
+    "11": {
+      "family":"Oba dílky nahoře u sebe","order":21,"corner":"RUB","edge":"BU",
+      "setup":"F' U F U' R U2 R'","moves":7,"minHTM":7,"refs":"ACGS",
+      "hint":"Po R U2 R' stačí U a vložení 3. Využiješ jen R, U a F.",
+      "alternatives": [
+        {"algorithm":"U F U2 F2 U' F2 U' F'","moves":8,"refs":"S"},
+        {"algorithm":"U F' U L' U2 L U2 F","moves":8,"refs":"S"}
+      ]
+    },
+    "12": {
+      "family":"Oba dílky nahoře u sebe","order":22,"corner":"FLU","edge":"UL",
+      "setup":"R U' R' U F' U2 F","moves":7,"minHTM":7,"refs":"GKS",
+      "hint":"F' U2 F a U' připraví vložení 4. Kratší na zapamatování než tři samostatné trojice přes R.",
+      "alternatives": [
+        {"algorithm":"U' R' U2 R2 U R2 U R","moves":8,"refs":"KS"},
+        {"algorithm":"R U' R' U' R U R' U' R U R'","moves":11,"refs":"S"}
+      ]
+    },
+    "13": {
+      "family":"Oba dílky nahoře u sebe","order":16,"corner":"LUF","edge":"LU",
+      "setup":"F' U F U F' U' F","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Mezi 2 a 3 proveď U'. Použiješ jen F a U, bez zásahu do spodní vrstvy.",
+      "alternatives": [
+        {"algorithm":"F2 D' F U' F' D F2","moves":7,"refs":"S"},
+        {"algorithm":"U F2 U' F U' F' U2 F2","moves":8,"refs":"S"}
+      ]
+    },
+    "14": {
+      "family":"Oba dílky nahoře u sebe","order":15,"corner":"BRU","edge":"UB",
+      "setup":"R U' R' U' R U R'","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Mezi 1 a 4 proveď U. Celé řešení zůstává na R a U.",
+      "alternatives": [
+        {"algorithm":"R2 D R' U R D' R2","moves":7,"refs":"S"},
+        {"algorithm":"U' R2 U R' U R U2 R2","moves":8,"refs":"S"}
+      ]
+    },
+    "15": {
+      "family":"Oba dílky nahoře u sebe","order":19,"corner":"FUR","edge":"UF",
+      "setup":"R U' R' U2 F' U' F","moves":7,"minHTM":7,"refs":"GKS",
+      "hint":"Spoj 2 a 4 přes U2. Druhá varianta používá jen R a U, ale má o čtyři tahy víc.",
+      "alternatives": [
+        {"algorithm":"R U R' U2 R U' R' U R U' R'","moves":11,"refs":"ACKS"},
+        {"algorithm":"U R' F R F' U R U R'","moves":9,"refs":"S"}
+      ]
+    },
+    "16": {
+      "family":"Oba dílky nahoře u sebe","order":20,"corner":"RFU","edge":"RU",
+      "setup":"F' U F U2 R U R'","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Spoj 1 a 3 přes U2. V základní verzi vystačíš s běžnými tahy jednotlivých stěn.",
+      "alternatives": [
+        {"algorithm":"F' r' U' F U r F","moves":7,"refs":"S"},
+        {"algorithm":"U F R U R' U' F' U R U' R'","moves":11,"refs":"K"}
+      ]
+    },
+    "17": {
+      "family":"Oba dílky nahoře u sebe","order":17,"corner":"URF","edge":"UR",
+      "setup":"R U' R' U R U2 R'","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Po R U2 R' následuje U' a přímé vložení 4. Pozor na opačný směr než u 19.",
+      "alternatives": [
+        {"algorithm":"R U2 r' U' R U R2 r","moves":8,"refs":"S"},
+        {"algorithm":"U2 R2 U2 F R F' U2 R2","moves":8,"refs":"V"}
+      ]
+    },
+    "18": {
+      "family":"Oba dílky nahoře u sebe","order":18,"corner":"URF","edge":"FU",
+      "setup":"F' U F U' F' U2 F","moves":7,"minHTM":7,"refs":"ACGKS",
+      "hint":"Přes F' U2 F připravíš pár, po U ho zasuneš jako v případu 3.",
+      "alternatives": [
+        {"algorithm":"U2 F2 U2 R' F' R U2 F2","moves":8,"refs":"S"},
+        {"algorithm":"R' F R F' R U' R2 F R F'","moves":10,"refs":"S"}
+      ]
+    },
+    "19": {
+      "family":"Oba dílky nahoře odděleně","order":11,"corner":"UFL","edge":"UR",
+      "setup":"R U R' U' R U2 R'","moves":7,"minHTM":6,"refs":"ACGKS",
+      "hint":"Dva bloky na R a U se snadno propojí. Druhá varianta ušetří tah za cenu přechodu na F.",
+      "alternatives": [
+        {"algorithm":"R U2 R2 F R F'","moves":6,"refs":"S"},
+        {"algorithm":"R U2 R' U2 R U2 R'","moves":7,"refs":"S"}
+      ]
+    },
+    "20": {
+      "family":"Oba dílky nahoře odděleně","order":12,"corner":"UBR","edge":"FU",
+      "setup":"F' U' F U F' U2 F","moves":7,"minHTM":6,"refs":"CGKS",
+      "hint":"Trojice F' U2 F a F' U F spojuje U'. Druhá varianta zkracuje postup přes R.",
+      "alternatives": [
+        {"algorithm":"F' U2 F2 R' F' R","moves":6,"refs":"S"},
+        {"algorithm":"F' U2 F U2 F' U2 F","moves":7,"refs":"S"}
+      ]
+    },
+    "21": {
+      "family":"Oba dílky nahoře odděleně","order":13,"corner":"URF","edge":"UL",
+      "setup":"R U' R' U2 R U R'","moves":7,"minHTM":5,"refs":"KS",
+      "hint":"Opakuješ známé vložení přes R, jen měníš směr U. Kratší varianta vyžaduje práci se zadní stěnou.",
+      "alternatives": [
+        {"algorithm":"R B U2 B' R'","moves":5,"refs":"S"},
+        {"algorithm":"U2 F' U' F R U R'","moves":7,"refs":"G"}
+      ]
+    },
+    "22": {
+      "family":"Oba dílky nahoře odděleně","order":14,"corner":"URF","edge":"BU",
+      "setup":"r U' r' U2 r U r'","moves":7,"minHTM":5,"refs":"AS",
+      "hint":"Stejný rytmus jako u 21, tentokrát se širokými r. Druhá varianta je kratší, třetí používá jen F a U.",
+      "alternatives": [
+        {"algorithm":"F' L' U2 L F","moves":5,"refs":"KS"},
+        {"algorithm":"F' U F U2 F' U' F","moves":7,"refs":"V"}
+      ]
+    },
+    "23": {
+      "family":"Oba dílky nahoře u sebe","order":23,"corner":"ULB","edge":"UB",
+      "setup":"R2 U R' U R U2 R2","moves":7,"minHTM":7,"refs":"S",
+      "hint":"Sedm tahů na R a U. Zapamatuj si krajní R2 a dvě U' uvnitř.",
+      "alternatives": [
+        {"algorithm":"U' F R' F' R U R U R'","moves":9,"refs":"S"},
+        {"algorithm":"U' R U' R' U' R U' R' U R U' R'","moves":12,"refs":"ACKS"}
+      ]
+    },
+    "24": {
+      "family":"Oba dílky nahoře u sebe","order":24,"corner":"URF","edge":"RU",
+      "setup":"R U R' F R U R' U' F'","moves":9,"minHTM":8,"refs":"CKS",
+      "hint":"Začni stejnými šesti tahy jako u OLL 44 a přidej vložení 1. Druhá varianta je o tah kratší.",
+      "alternatives": [
+        {"algorithm":"U2 F2 U2 F U F' U F2","moves":8,"refs":"S"},
+        {"algorithm":"U' R U R2 F R F' R U' R'","moves":10,"refs":"AS"}
+      ]
+    },
+    "25": {
+      "family":"Roh ve slotu","order":29,"corner":"DFR","edge":"UB",
+      "setup":"R U' R' F R' F' R","moves":7,"minHTM":7,"refs":"ACS",
+      "hint":"Známý blok R' F R F' vyvede roh a přímo naváže vložení 4.",
+      "alternatives": [
+        {"algorithm":"F' U F U R U' R'","moves":7,"refs":"GS"},
+        {"algorithm":"F' U' F U R U R'","moves":7,"refs":"S"}
+      ]
+    },
+    "26": {
+      "family":"Roh ve slotu","order":30,"corner":"DFR","edge":"LU",
+      "setup":"F' U' F U R U R'","moves":7,"minHTM":7,"refs":"CKS",
+      "hint":"Po 1 následuje U' a vložení 2. Nevyžaduje půlotáčky ani otáčení kostkou.",
+      "alternatives": [
+        {"algorithm":"R U' R' F R' F' R","moves":7,"refs":"AKS"},
+        {"algorithm":"R U R' U' F' U' F","moves":7,"refs":"GS"}
+      ]
+    },
+    "27": {
+      "family":"Roh ve slotu","order":27,"corner":"FRD","edge":"UR",
+      "setup":"R U R' U' R U R'","moves":7,"minHTM":6,"refs":"ACKS",
+      "hint":"Dvě stejné trojice R U' R' spojuje U. Druhá a třetí možnost ušetří jeden tah.",
+      "alternatives": [
+        {"algorithm":"R U' R2 F R F'","moves":6,"refs":"S"},
+        {"algorithm":"F' U2 F R U2 R'","moves":6,"refs":"GS"}
+      ]
+    },
+    "28": {
+      "family":"Roh ve slotu","order":28,"corner":"RDF","edge":"FU",
+      "setup":"F' U' F U F' U' F","moves":7,"minHTM":6,"refs":"CKS",
+      "hint":"Dvě stejné trojice F' U F spojuje U'. Zkrácené varianty vyžadují i pravou stěnu.",
+      "alternatives": [
+        {"algorithm":"F' U F2 R' F' R","moves":6,"refs":"S"},
+        {"algorithm":"R U2 R' F' U2 F","moves":6,"refs":"GS"}
+      ]
+    },
+    "29": {
+      "family":"Roh ve slotu","order":26,"corner":"FRD","edge":"FU",
+      "setup":"F' U F U' F' U F","moves":7,"minHTM":7,"refs":"CKS",
+      "hint":"Dvakrát 3 s jedním U mezi nimi. Celé řešení probíhá jen na F a U.",
+      "alternatives": [
+        {"algorithm":"U2 R U' R' F' U' F","moves":7,"refs":"GS"},
+        {"algorithm":"R' F R F' U R U' R'","moves":8,"refs":"AS"}
+      ]
+    },
+    "30": {
+      "family":"Roh ve slotu","order":25,"corner":"RDF","edge":"UR",
+      "setup":"R U' R' U R U' R'","moves":7,"minHTM":7,"refs":"ACKS",
+      "hint":"Dvakrát 4 s jedním U' mezi nimi. První čtyři tahy tvoří známý blok R U R' U'.",
+      "alternatives": [
+        {"algorithm":"U2 F' U F R U R'","moves":7,"refs":"GS"},
+        {"algorithm":"U' R U2 R' U2 R U R'","moves":8,"refs":"S"}
+      ]
+    },
+    "31": {
+      "family":"Hrana ve slotu","order":34,"corner":"UBR","edge":"RF",
+      "setup":"R U R' F R' F' R","moves":7,"minHTM":6,"refs":"AKS",
+      "hint":"R' F R F' a poté 1. Oproti 25 měníš jen směr posledního U. Druhá varianta ušetří tah.",
+      "alternatives": [
+        {"algorithm":"F' U2 F R U R'","moves":6,"refs":"GS"},
+        {"algorithm":"U R U' R' U F' U F","moves":8,"refs":"CKS"}
+      ]
+    },
+    "32": {
+      "family":"Hrana ve slotu","order":33,"corner":"UFL","edge":"FR",
+      "setup":"R U R' U' R U R' U' R U R'","moves":11,"minHTM":7,"refs":"ACKS",
+      "hint":"Třikrát R U' R', mezi trojicemi vždy U. Druhá možnost je o čtyři tahy kratší, ale zapojuje zadní stěnu.",
+      "alternatives": [
+        {"algorithm":"R U' B U2 B' U R'","moves":7,"refs":"V"},
+        {"algorithm":"U R2 U2 R2 U' R2 U' R2","moves":8,"refs":"S"}
+      ]
+    },
+    "33": {
+      "family":"Hrana ve slotu","order":32,"corner":"RUB","edge":"FR",
+      "setup":"R U R' U2 R U R'","moves":7,"minHTM":6,"refs":"ACGKS",
+      "hint":"Dvakrát 1 se spojovacím U2. Kratší možnost používá i levou stěnu.",
+      "alternatives": [
+        {"algorithm":"F' U2 L' U2 L F","moves":6,"refs":"S"},
+        {"algorithm":"R U' R' U' R U2 R'","moves":7,"refs":"S"}
+      ]
+    },
+    "34": {
+      "family":"Hrana ve slotu","order":31,"corner":"FLU","edge":"FR",
+      "setup":"R U' R' U2 R U' R'","moves":7,"minHTM":6,"refs":"ACKS",
+      "hint":"Dvakrát 4 se spojovacím U2. Druhá varianta je kratší, třetí kopíruje stejný rytmus na F.",
+      "alternatives": [
+        {"algorithm":"R U2 B U2 B' R'","moves":6,"refs":"S"},
+        {"algorithm":"F' U F U2 F' U F","moves":7,"refs":"S"}
+      ]
+    },
+    "35": {
+      "family":"Hrana ve slotu","order":35,"corner":"RUB","edge":"RF",
+      "setup":"F' U F U' R U' R'","moves":7,"minHTM":7,"refs":"ACKS",
+      "hint":"Mezi 4 a 3 stačí jedno U. Alternativy začínají nastavením horní vrstvy.",
+      "alternatives": [
+        {"algorithm":"U' R U R' U' F' U F","moves":8,"refs":"S"},
+        {"algorithm":"U' R U R' F R' F' R","moves":8,"refs":"S"}
+      ]
+    },
+    "36": {
+      "family":"Hrana ve slotu","order":36,"corner":"FLU","edge":"RF",
+      "setup":"R U' R' U F' U F","moves":7,"minHTM":7,"refs":"AKS",
+      "hint":"Opačné pořadí trojic než u 35 a mezi nimi U'. Není třeba úvodní nastavení.",
+      "alternatives": [
+        {"algorithm":"U F' U' F U R U' R'","moves":8,"refs":"CGS"},
+        {"algorithm":"U F' U' F R' F R F'","moves":8,"refs":"S"}
+      ]
+    },
+    "37": {
+      "family":"Oba dílky ve slotu","order":41,"corner":"DFR","edge":"RF",
+      "setup":"R U' R U2 F R2 F' U2 R2","moves":9,"minHTM":9,"refs":"AS",
+      "hint":"Krátké řešení otočené hrany. Uprostřed drž pohromadě F R2 F' mezi dvěma U2.",
+      "alternatives": [
+        {"algorithm":"R U' R' U F' U2 F U2 F' U F","moves":11,"refs":"CKS"},
+        {"algorithm":"R U' R U2 F R2 F' U2 R2","moves":9,"refs":"S"}
+      ]
+    },
+    "38": {
+      "family":"Oba dílky ve slotu","order":37,"corner":"FRD","edge":"FR",
+      "setup":"R U R' U2 R U' R' U R U R'","moves":11,"minHTM":9,"refs":"ACGKS",
+      "hint":"Začni 1, potom U' a celé řešení 5. Druhá možnost šetří dva tahy.",
+      "alternatives": [
+        {"algorithm":"R2 U2 R' U' R U' R' U2 R'","moves":9,"refs":"S"},
+        {"algorithm":"R U R' U' R U2 R' U' R U R'","moves":11,"refs":"K"}
+      ]
+    },
+    "39": {
+      "family":"Oba dílky ve slotu","order":38,"corner":"RDF","edge":"FR",
+      "setup":"R U R' U' R U2 R' U' R U R'","moves":11,"minHTM":9,"refs":"ACGKS",
+      "hint":"Stejný začátek i konec R U' R'. Mezi nimi je U R U2 R' U. Druhá možnost šetří dva tahy.",
+      "alternatives": [
+        {"algorithm":"R U2 R U R' U R U2 R2","moves":9,"refs":"S"},
+        {"algorithm":"R U R' U2 R U' R' U R U R'","moves":11,"refs":"S"}
+      ]
+    },
+    "40": {
+      "family":"Oba dílky ve slotu","order":39,"corner":"FRD","edge":"RF",
+      "setup":"R U' R' r U' r' U2 r U r'","moves":10,"minHTM":8,"refs":"AS",
+      "hint":"Nejdřív celý případ 22 a pak 4. Kratší varianta místo širokých tahů zapojuje L.",
+      "alternatives": [
+        {"algorithm":"F' L' U2 L F R U R'","moves":8,"refs":"S"},
+        {"algorithm":"R F U R U' R' F' U' R'","moves":9,"refs":"S"}
+      ]
+    },
+    "41": {
+      "family":"Oba dílky ve slotu","order":40,"corner":"RDF","edge":"RF",
+      "setup":"r U' r' U2 r U r' R U R'","moves":10,"minHTM":8,"refs":"AS",
+      "hint":"Nejdřív 1 a pak celý případ 22. Proti 40 se mění pořadí bloků i směr U v krátké trojici.",
+      "alternatives": [
+        {"algorithm":"R U' R' F' L' U2 L F","moves":8,"refs":"S"},
+        {"algorithm":"R U F R U R' U' F' R'","moves":9,"refs":"S"}
+      ]
+    }
+  }
+}
