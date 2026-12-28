@@ -8,7 +8,7 @@ globalThis.devicePixelRatio = 1;
 globalThis.document = { getElementById: () => ({ checked: false }) };
 
 // Record projected sticker centers and colors without a browser canvas.
-function views(yaw, pitch, pos) {
+function views(yaw, pitch, pos, split, scales = []) {
   const cv = { clientWidth: 800, clientHeight: 400 };
   const ts = ["R"];
   const colors = new Set(palette.flat());
@@ -16,7 +16,10 @@ function views(yaw, pitch, pos) {
   let center;
   const ctx = {
     setTransform(scale, b, c, d, x) {
-      if (x > 0) result.push([]);
+      if (x > 0) {
+        result.push([]);
+        scales.push(scale);
+      }
     },
     transform(a, b, c, d, x, y) {
       center = [x.toFixed(5), y.toFixed(5)];
@@ -32,10 +35,20 @@ function views(yaw, pitch, pos) {
     stroke() {},
     restore() {},
   };
-  paint({ cv, ctx, ts, states: frames(ts), pos, yaw, pitch });
+  paint({ cv, ctx, ts, states: frames(ts), pos, yaw, pitch, split });
   assert.equal(result.length, 2);
   return result.map((stickers) => stickers.sort());
 }
+
+test("Zvětšení se přesune zleva doprava bez změny orientace a tahu", () => {
+  const initial = [],
+    switched = [];
+  const before = views(-0.62, 0.54, 0.5, undefined, initial);
+  const after = views(-0.62, 0.54, 0.5, 0.4, switched);
+  assert.deepEqual(before, after);
+  assert.ok(Math.abs(initial[0] / initial[1] - 1.5) < 1e-10);
+  assert.deepEqual(switched, initial.reverse());
+});
 
 test("Oba pohledy vidí stejný vršek a protilehlé boční stěny", () => {
   const [front, back] = views(-0.62, 0.54, 1);

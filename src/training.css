@@ -31,7 +31,7 @@
 }
 .workspace {
   display: grid;
-  min-height: clamp(590px, 100svh - 222px, 960px);
+  min-height: clamp(590px, 100svh - 198px, 960px);
   grid-template-columns: clamp(326px, 30vw, 362px) minmax(0, 1fr);
   grid-template-areas:
     "library player"
@@ -269,17 +269,9 @@
     radial-gradient(ellipse at 75% 52%, #2a2e33, transparent 48%),
     #181a1d;
 }
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 14% auto 5% 50%;
-  width: 1px;
-  background: linear-gradient(transparent, #ffffff1a, transparent);
-  pointer-events: none;
-}
 .stage-heading {
   position: absolute;
-  top: 12px;
+  top: 5px;
   left: 24px;
   right: 16px;
   pointer-events: none;
@@ -315,7 +307,7 @@ h2 {
 #cube {
   display: block;
   width: 100%;
-  height: calc(100% - 46px);
+  height: calc(100% - 36px);
   touch-action: none;
   cursor: grab;
   position: absolute;
@@ -608,7 +600,7 @@ label svg {
   }
   .workspace {
     row-gap: 12px;
-    min-height: clamp(500px, 100svh - 174px, 630px);
+    min-height: clamp(500px, 100svh - 154px, 650px);
   }
   .pair {
     padding-block: 6px;
@@ -728,7 +720,7 @@ label svg {
     color: var(--text);
   }
   .stage-heading {
-    inset: 12px 12px auto 18px;
+    inset: 6px 12px auto 18px;
   }
   .viewport {
     min-height: 0;
@@ -806,9 +798,6 @@ label svg {
   }
   .viewport {
     height: clamp(206px, 33svh, 315px);
-  }
-  #cube {
-    height: calc(100% - 36px);
   }
   #bar {
     margin-bottom: 0;

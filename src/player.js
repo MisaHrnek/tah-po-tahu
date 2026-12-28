@@ -94,7 +94,7 @@ $("practice").onclick = () => selectCases(!selecting);
 $("learned").onchange = () => setLearned(activeId, $("learned").checked);
 
 function draw() {
-  paint({ cv, ctx, ts, states, pos, yaw, pitch });
+  paint({ cv, ctx, ts, states, pos, yaw, pitch, split });
 }
 let ts,
   states,
@@ -103,6 +103,7 @@ let ts,
   last = 0,
   repeat = false,
   wait = 0,
+  split,
   yaw,
   pitch,
   drag;
@@ -169,6 +170,7 @@ function seek(i) {
   update();
 }
 function resetView() {
+  split = 0.6;
   // Ja is left-handed. Show the front-left corner without rotating the model.
   yaw = -0.62 + (activeId === "pll/Ja" ? Math.PI / 2 : 0);
   pitch = 0.54;
@@ -290,11 +292,15 @@ function tick(now) {
   schedule();
 }
 cv.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  const { left, width } = cv.getBoundingClientRect();
+  split = e.clientX < left + width * split ? 0.6 : 0.4;
+  draw();
   drag = [e.clientX, e.clientY];
   cv.setPointerCapture(e.pointerId);
 };
 cv.onpointermove = (e) => {
-  if (!drag) return;
+  if (!drag || !e.isPrimary) return;
   yaw += (e.clientX - drag[0]) * 0.012;
   pitch = Math.max(
     -1.55,

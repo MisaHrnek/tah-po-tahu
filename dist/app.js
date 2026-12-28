@@ -167,7 +167,7 @@
       }
     }
   }
-  function paint({ cv: cv2, ctx: ctx2, ts: ts2, states: states2, pos: pos2, yaw: yaw2, pitch: pitch2 }) {
+  function paint({ cv: cv2, ctx: ctx2, ts: ts2, states: states2, pos: pos2, yaw: yaw2, pitch: pitch2, split: split2 = 0.6 }) {
     const slot = $("pair").checked ? $("slot").value : null;
     const w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(devicePixelRatio, 2);
     if (!w || !h) return;
@@ -179,14 +179,14 @@
     ctx2.clearRect(0, 0, w, h);
     const i = Math.floor(pos2), f = pos2 - i, phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
     const state = f ? move(states2[i], ts2[i], phase) : states2[i];
-    const scale = Math.min(w / 2, h) * 0.178 * r;
-    const offset = Math.min(w / 4, h * 0.58);
-    function drawAt(x, angle) {
+    const base = Math.min(w / 2 * 0.178, h / (1.2 * 5.5)) * r;
+    function drawAt(x, angle, share) {
+      const scale = base * 2 * share;
       ctx2.setTransform(scale, 0, 0, -scale, x * r, h * r / 2);
       paintView(ctx2, state, angle, pitch2, slot);
     }
-    drawAt(w / 2 - offset, yaw2);
-    drawAt(w / 2 + offset, yaw2 + Math.PI);
+    drawAt(w * split2 / 2, yaw2, split2);
+    drawAt(w * (1 + split2) / 2, yaw2 + Math.PI, 1 - split2);
   }
   function paintView(ctx2, state, yaw2, pitch2, slot) {
     const faces = [];
@@ -313,7 +313,7 @@
   $("practice").onclick = () => selectCases(!selecting);
   $("learned").onchange = () => setLearned(activeId, $("learned").checked);
   function draw() {
-    paint({ cv, ctx, ts, states, pos, yaw, pitch });
+    paint({ cv, ctx, ts, states, pos, yaw, pitch, split });
   }
   var ts;
   var states;
@@ -322,6 +322,7 @@
   var last = 0;
   var repeat = false;
   var wait = 0;
+  var split;
   var yaw;
   var pitch;
   var drag;
@@ -379,6 +380,7 @@
     update();
   }
   function resetView() {
+    split = 0.6;
     yaw = -0.62 + (activeId === "pll/Ja" ? Math.PI / 2 : 0);
     pitch = 0.54;
   }
@@ -496,11 +498,15 @@
     schedule();
   }
   cv.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const { left, width } = cv.getBoundingClientRect();
+    split = e.clientX < left + width * split ? 0.6 : 0.4;
+    draw();
     drag = [e.clientX, e.clientY];
     cv.setPointerCapture(e.pointerId);
   };
   cv.onpointermove = (e) => {
-    if (!drag) return;
+    if (!drag || !e.isPrimary) return;
     yaw += (e.clientX - drag[0]) * 0.012;
     pitch = Math.max(
       -1.55,
