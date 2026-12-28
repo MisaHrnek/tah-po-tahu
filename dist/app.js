@@ -168,19 +168,31 @@
     }
   }
   function paint({ cv: cv2, ctx: ctx2, ts: ts2, states: states2, pos: pos2, yaw: yaw2, pitch: pitch2 }) {
-    const showPair = $("pair").checked, slot = $("slot").value;
-    let w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(devicePixelRatio, 2), scale = Math.min(w, h) * 0.17;
+    const slot = $("pair").checked ? $("slot").value : null;
+    const w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(devicePixelRatio, 2);
+    if (!w || !h) return;
     if (cv2.width !== Math.round(w * r) || cv2.height !== Math.round(h * r)) {
       cv2.width = Math.round(w * r);
       cv2.height = Math.round(h * r);
     }
     ctx2.setTransform(r, 0, 0, r, 0, 0);
     ctx2.clearRect(0, 0, w, h);
-    let i = Math.floor(pos2), f = pos2 - i, phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
-    let s = f ? move(states2[i], ts2[i], phase) : states2[i], faces = [];
-    let view = (v) => rot(rot(v, 1, yaw2), 0, pitch2);
-    for (let o of s) {
-      let p = view(o.p), b = o.basis.map(view), [x, y, z] = o.home, fade = showPair && !(y <= 0 && [x, z].join() === slot);
+    const i = Math.floor(pos2), f = pos2 - i, phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
+    const state = f ? move(states2[i], ts2[i], phase) : states2[i];
+    const scale = Math.min(w / 2, h) * 0.178 * r;
+    const offset = Math.min(w / 4, h * 0.58);
+    function drawAt(x, angle) {
+      ctx2.setTransform(scale, 0, 0, -scale, x * r, h * r / 2);
+      paintView(ctx2, state, angle, pitch2, slot);
+    }
+    drawAt(w / 2 - offset, yaw2);
+    drawAt(w / 2 + offset, yaw2 + Math.PI);
+  }
+  function paintView(ctx2, state, yaw2, pitch2, slot) {
+    const faces = [];
+    const view = (v) => rot(rot(v, 1, yaw2), 0, pitch2);
+    for (const o of state) {
+      let p = view(o.p), b = o.basis.map(view), [x, y, z] = o.home, fade = slot !== null && !(y <= 0 && [x, z].join() === slot);
       for (let a = 0; a < 3; a++) {
         let n = b[a], sign = Math.sign(n[2]);
         if (Math.abs(n[2]) < 1e-3) continue;
@@ -194,7 +206,6 @@
         });
       }
     }
-    ctx2.setTransform(scale * r, 0, 0, -scale * r, w * r / 2, h * r / 2);
     for (let { center: c, u, v, fill, light } of faces.sort(
       (a, b) => a.center[2] - b.center[2]
     )) {

@@ -29,29 +29,41 @@ export function paintPreview(canvas, state) {
 }
 
 export function paint({ cv, ctx, ts, states, pos, yaw, pitch }) {
-  const showPair = $("pair").checked,
-    slot = $("slot").value;
-  let w = cv.clientWidth,
+  const slot = $("pair").checked ? $("slot").value : null;
+  const w = cv.clientWidth,
     h = cv.clientHeight,
-    r = Math.min(devicePixelRatio, 2),
-    scale = Math.min(w, h) * 0.17;
+    r = Math.min(devicePixelRatio, 2);
+  if (!w || !h) return;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
     cv.width = Math.round(w * r);
     cv.height = Math.round(h * r);
   }
   ctx.setTransform(r, 0, 0, r, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  let i = Math.floor(pos),
+  const i = Math.floor(pos),
     f = pos - i,
     phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
-  let s = f ? move(states[i], ts[i], phase) : states[i],
-    faces = [];
-  let view = (v) => rot(rot(v, 1, yaw), 0, pitch);
-  for (let o of s) {
+  const state = f ? move(states[i], ts[i], phase) : states[i];
+
+  // Both cameras share the same instant, elevation and scale.
+  const scale = Math.min(w / 2, h) * 0.178 * r;
+  const offset = Math.min(w / 4, h * 0.58);
+  function drawAt(x, angle) {
+    ctx.setTransform(scale, 0, 0, -scale, x * r, (h * r) / 2);
+    paintView(ctx, state, angle, pitch, slot);
+  }
+  drawAt(w / 2 - offset, yaw);
+  drawAt(w / 2 + offset, yaw + Math.PI);
+}
+
+function paintView(ctx, state, yaw, pitch, slot) {
+  const faces = [];
+  const view = (v) => rot(rot(v, 1, yaw), 0, pitch);
+  for (const o of state) {
     let p = view(o.p),
       b = o.basis.map(view),
       [x, y, z] = o.home,
-      fade = showPair && !(y <= 0 && [x, z].join() === slot);
+      fade = slot !== null && !(y <= 0 && [x, z].join() === slot);
     for (let a = 0; a < 3; a++) {
       let n = b[a],
         sign = Math.sign(n[2]);
@@ -73,7 +85,6 @@ export function paint({ cv, ctx, ts, states, pos, yaw, pitch }) {
       });
     }
   }
-  ctx.setTransform(scale * r, 0, 0, -scale * r, (w * r) / 2, (h * r) / 2);
   for (let { center: c, u, v, fill, light } of faces.sort(
     (a, b) => a.center[2] - b.center[2],
   )) {
