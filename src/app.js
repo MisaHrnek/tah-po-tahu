@@ -1,10 +1,11 @@
 import { activate, deactivate } from "./player.js";
+import * as stopwatch from "./timer-view.js";
 import { $ } from "./ui.js";
 
 const menu = $("menu");
 const links = document.querySelectorAll("nav a");
 const pages = {
-  "#domu": { section: $("landing"), title: "Domů" },
+  "#domu": { section: $("landing"), title: "Domů", ...stopwatch },
   "#algoritmy": {
     section: $("training"),
     title: "Učení algoritmů",

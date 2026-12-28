@@ -1,4 +1,10 @@
 (() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target2, all) => {
+    for (var name in all)
+      __defProp(target2, name, { get: all[name], enumerable: true });
+  };
+
   // src/cube.js
   var defs = {
     R: [0, 1, -1],
@@ -1625,11 +1631,129 @@
     update();
   };
 
+  // src/timer-view.js
+  var timer_view_exports = {};
+  __export(timer_view_exports, {
+    activate: () => activate2,
+    deactivate: () => deactivate2
+  });
+
+  // src/timer.js
+  function createTimer() {
+    let phase = "idle";
+    let start2 = 0;
+    let result = 0;
+    function elapsed(now) {
+      return phase === "running" ? now - start2 : result;
+    }
+    return {
+      get phase() {
+        return phase;
+      },
+      elapsed,
+      press(now) {
+        if (phase === "idle") {
+          start2 = now;
+          phase = "running";
+        } else if (phase === "running") {
+          result = elapsed(now);
+          phase = "stopped";
+        } else {
+          result = 0;
+          phase = "idle";
+        }
+      }
+    };
+  }
+  var pad = (n) => String(n).padStart(2, "0");
+  function formatTime(ms) {
+    const minutes = Math.floor(ms / 6e4);
+    const seconds = pad(Math.floor(ms / 1e3) % 60);
+    const hundredths = pad(Math.floor(ms / 10) % 100);
+    return (minutes ? minutes + ":" : "") + seconds + "." + hundredths;
+  }
+
+  // src/timer-view.js
+  var timer = createTimer();
+  var labels = {
+    idle: ["P\u0159ipraveno", "Spustit"],
+    running: ["M\u011B\u0159en\xED", "Zastavit"],
+    stopped: ["V\xFDsledek", "Vynulovat"]
+  };
+  var frame;
+  var waitingForRelease = false;
+  function cancelStart() {
+    waitingForRelease = false;
+  }
+  function draw2(now) {
+    const ms = timer.elapsed(now);
+    const [whole, fraction] = formatTime(ms).split(".");
+    if ($("seconds").textContent !== whole) {
+      $("seconds").textContent = whole;
+      $("time").dataset.length = String(whole.length);
+    }
+    $("hundredths").textContent = "." + fraction;
+    const lap = ms % 6e4;
+    $("arc").setAttribute("stroke-dashoffset", 6e4 - lap);
+    $("hand").setAttribute(
+      "transform",
+      "rotate(" + lap * 360 / 6e4 + " 250 250)"
+    );
+  }
+  function tick2() {
+    draw2(performance.now());
+    frame = requestAnimationFrame(tick2);
+  }
+  function press() {
+    cancelStart();
+    const now = performance.now();
+    timer.press(now);
+    const [status, action] = labels[timer.phase];
+    $("stopwatch").dataset.phase = timer.phase;
+    $("timerStatus").textContent = status;
+    $("actionLabel").textContent = action;
+    draw2(now);
+    if (timer.phase === "running") frame = requestAnimationFrame(tick2);
+    else if (frame !== void 0) {
+      cancelAnimationFrame(frame);
+      frame = void 0;
+    }
+  }
+  function onKey2(e) {
+    if (e.code !== "Space") return;
+    const release = e.type === "keyup";
+    const shouldStart = waitingForRelease;
+    if (release) cancelStart();
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || $("menu").open || e.target.isContentEditable || e.target.tagName === "A" && e.target.hash !== "#domu" || e.target !== $("timerAction") && ["INPUT", "SELECT", "BUTTON", "TEXTAREA"].includes(e.target.tagName))
+      return;
+    e.preventDefault();
+    if (release) {
+      if (shouldStart) press();
+    } else if (!e.repeat) {
+      if (timer.phase === "idle") waitingForRelease = true;
+      else press();
+    }
+  }
+  function activate2() {
+    $("timerAction").onclick = press;
+    document.addEventListener("keydown", onKey2);
+    document.addEventListener("keyup", onKey2);
+    window.addEventListener("blur", cancelStart);
+  }
+  function deactivate2() {
+    cancelStart();
+    document.removeEventListener("keydown", onKey2);
+    document.removeEventListener("keyup", onKey2);
+    window.removeEventListener("blur", cancelStart);
+    $("timerAction").onclick = null;
+    if (timer.phase === "running") press();
+  }
+
   // src/app.js
   var menu = $("menu");
   var links = document.querySelectorAll("nav a");
   var pages = {
-    "#domu": { section: $("landing"), title: "Dom\u016F" },
+    "#domu": { section: $("landing"), title: "Dom\u016F", ...timer_view_exports },
     "#algoritmy": {
       section: $("training"),
       title: "U\u010Den\xED algoritm\u016F",

@@ -223,96 +223,195 @@ html:has(dialog[open]) {
   background: var(--tint);
 }
 
-/* Static space reserved for the future timer. */
+/* Stopwatch */
 #landing {
   min-height: calc(100svh - var(--header));
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at 50% 46%, #1a1e20 0%, transparent 64%);
-}
-.placeholder {
+  background: radial-gradient(ellipse at center, #202523, transparent 67%);
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  width: min(82vw, 66svh, 560px);
-  aspect-ratio: 1;
-  container-type: inline-size;
+  isolation: isolate;
 }
-.dial,
-.dial::before {
+#landing::before {
+  content: "";
   position: absolute;
   inset: 0;
+  background: radial-gradient(#ffffff0f 1px, transparent 1.2px) center / 22px
+    22px;
+  mask-image: radial-gradient(ellipse, black 25%, transparent 76%);
+  z-index: -1;
+}
+#stopwatch {
+  position: relative;
+  width: min(94vw, max(260px, 100svh - var(--header) - 36px), 76svh, 660px);
+  aspect-ratio: 1;
+  container-type: inline-size;
   border-radius: 50%;
-  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 32%,
+    #212529,
+    #171a1d 57%,
+    #111316 78%
+  );
+  box-shadow:
+    inset 0 1px 2px #ffffff18,
+    0 18px 70px #0005;
+  user-select: none;
 }
 .dial {
-  background: repeating-conic-gradient(
-    from -0.13deg,
-    #555c62 0 0.26deg,
-    transparent 0.26deg 3deg
-  );
-  mask-image: radial-gradient(
-    closest-side,
-    transparent 96%,
-    black 96.4%,
-    black 99.5%,
-    transparent
-  );
-}
-.dial::before {
-  content: "";
-  background: repeating-conic-gradient(
-    from -0.26deg,
-    #a5aeb7 0 0.52deg,
-    transparent 0.52deg 30deg
-  );
-}
-.placeholder::before {
-  content: "";
   position: absolute;
-  top: 0;
-  width: 3px;
-  height: 6%;
-  background: var(--accent);
-  border-radius: 4px;
-  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.digits {
+.dial .rail,
+#arc {
+  stroke-width: 3;
+  stroke: #353a3e;
+}
+#arc {
+  stroke: var(--accent);
+}
+.dial .ticks,
+.dial .seconds,
+.dial .major {
+  stroke-linecap: butt;
+}
+.dial .ticks {
+  stroke: #4a5056;
+  stroke-width: 6;
+}
+.dial .seconds {
+  stroke: #70777e;
+  stroke-width: 12;
+}
+.dial .major {
+  stroke: #b7bec2;
+  stroke-width: 20;
+}
+#hand {
+  stroke: none;
+  fill: var(--accent);
+  filter: drop-shadow(0 0 5px #c1fa7277);
+}
+#timerStatus,
+#time,
+#timerAction {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
-  gap: 3.2cqw;
   align-items: center;
-  height: 21cqw;
-  margin-bottom: 4cqw;
+  white-space: nowrap;
 }
-.digits i {
-  width: 12cqw;
-  height: 2.8cqw;
-  background: #e2e5e9;
-  border-radius: 0.65cqw;
+#timerStatus {
+  top: 28%;
+  gap: 0.85em;
+  font-size: clamp(11px, 2.45cqw, 16px);
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #bbc1c8;
 }
-.digits b {
-  width: 3.5cqw;
-  height: 3.5cqw;
+#timerStatus::before {
+  content: "";
+  width: 0.56em;
+  height: 0.56em;
   border-radius: 50%;
   background: var(--accent);
-  margin-top: 11cqw;
+  box-shadow: 0 0 12px #c1fa7266;
 }
-.placeholder h1 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #c6cbd2;
-  font-size: clamp(15px, 4cqw, 20px);
+[data-phase="running"] #timerStatus {
+  color: var(--accent);
+}
+#time {
+  top: 47%;
+  font-size: 26cqw;
+  align-items: baseline;
   font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0.035em;
 }
-.placeholder span {
-  padding: 4px 10px;
-  color: #b6bbc3;
-  border: 1px solid #3c4146;
+#hundredths {
+  font-size: 0.8em;
+  color: var(--accent);
+  letter-spacing: -0.025em;
+}
+#time[data-length="4"] {
+  font-size: 22cqw;
+}
+#time[data-length="5"] {
+  font-size: 19cqw;
+}
+#time:not([data-length="2"], [data-length="4"], [data-length="5"]) {
+  font-size: 15cqw;
+}
+#timerAction {
+  top: 70%;
+  padding: 0 1.15em;
+  min-height: max(44px, 9.5cqw);
+  gap: 0.55em;
   border-radius: 99px;
-  font-size: clamp(11px, 2.8cqw, 13px);
-  font-weight: 500;
+  font-size: clamp(14px, 3.1cqw, 19px);
+  color: #17200c;
+  background: var(--accent);
+  box-shadow:
+    inset 0 1px 0 #ffffff66,
+    0 3px 14px #0003;
+}
+/* Let a tap anywhere on the face activate the same native button. */
+#timerAction::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -70%);
+}
+#timerAction svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2.4;
+}
+#timerAction .start,
+#timerAction .stop {
+  stroke: none;
+  fill: currentColor;
+}
+#stopwatch:not([data-phase="idle"]) .start,
+#stopwatch:not([data-phase="running"]) .stop,
+#stopwatch:not([data-phase="stopped"]) .reset {
+  display: none;
+}
+#timerAction kbd {
+  font: inherit;
+  font-size: 0.76em;
+  font-weight: 600;
+  margin-left: 0.35em;
+  padding: 0.18em 0.55em;
+  border-radius: 0.42em;
+  background: #1011130b;
+  border: 1px solid #10111336;
+  border-bottom-width: 2px;
+}
+#timerAction:hover {
+  background: #d3ff99;
+}
+#timerAction:active {
+  background: #a4dc59;
+}
+@media (pointer: coarse), (max-width: 540px), (max-height: 480px) {
+  #timerAction kbd {
+    display: none;
+  }
+  #timerAction {
+    min-width: 36cqw;
+  }
 }
 @media (max-width: 650px) {
   :root {
@@ -343,9 +442,6 @@ html:has(dialog[open]) {
   }
   .shortcuts svg {
     width: 18px;
-  }
-  .placeholder {
-    width: min(90vw, 70svh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -110,8 +110,8 @@ function setup() {
       location.hash = hash;
       window.dispatchEvent(new Event("hashchange"));
     },
-    key(code, repeat = false) {
-      const e = Object.assign(new Event("keydown", { cancelable: true }), {
+    key(code, repeat = false, type = "keydown") {
+      const e = Object.assign(new Event(type, { cancelable: true }), {
         key: code,
         code,
         repeat,
@@ -257,6 +257,29 @@ test("Navigace a přehrávač", async (t) => {
     assert.equal(localStorage.getItem("tpt.learned.v1.pll/Z"), null);
     assert.equal(localStorage.getItem("tpt.practice.v1.pll/Z"), null);
   });
+
+  await t.test(
+    "Stopky respektují nabídku a odchod na trénink zruší animaci",
+    () => {
+      navigate("#domu");
+      nodes.openMenu.click();
+      assert.equal(key("Space"), false);
+      assert.equal(running(), false);
+      nodes.closeMenu.click();
+      nodes.timerAction.click();
+      assert.equal(running(), true);
+      navigate("#algoritmy");
+      assert.equal(running(), false);
+      assert.equal(nodes.stopwatch.dataset.phase, "stopped");
+      navigate("#domu");
+      assert.equal(nodes.actionLabel.textContent, "Vynulovat");
+      key("Space");
+      assert.equal(nodes.seconds.textContent, "00");
+      assert.equal(nodes.hundredths.textContent, ".00");
+      assert.equal(nodes.arc["stroke-dashoffset"], "60000");
+      navigate("#algoritmy");
+    },
+  );
 
   await t.test("Odchod z tréninku ukončí režim výběru", () => {
     nodes.practice.click();
@@ -507,8 +530,22 @@ test("Navigace a přehrávač", async (t) => {
         assert.equal(nodes.landing.hidden, false);
         assert.equal(nodes.training.hidden, true);
         assert.equal(running(), false);
-        assert.equal(key("Space"), false);
+        assert.equal(key("Space"), true);
+        assert.equal(running(), false);
+        key("Space", true);
+        assert.equal(running(), false);
+        key("Space", false, "keyup");
+        assert.equal(nodes.stopwatch.dataset.phase, "running");
+        assert.equal(running(), true);
+        assert.equal(key("Space", true), true);
+        assert.equal(nodes.stopwatch.dataset.phase, "running");
         assert.equal(key("ArrowRight"), false);
+        key("Space");
+        assert.equal(nodes.stopwatch.dataset.phase, "stopped");
+        key("Space", false, "keyup");
+        key("Space");
+        key("Space", false, "keyup");
+        assert.equal(nodes.stopwatch.dataset.phase, "idle");
         assert.equal(running(), false);
         navigate("#algoritmy");
         assert.equal(nodes.pick.value, "pll/Ua");
