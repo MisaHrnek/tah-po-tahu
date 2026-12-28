@@ -60,7 +60,12 @@ function setup() {
   nodes.show.checked = true;
   nodes.speed.value = 1;
   let pending = null;
-  const saved = new Map([["tpt.learned.v1.pll/Ua", "1"]]);
+  const saved = new Map([
+    ["tpt.learned.v1.pll/Ua", "1"],
+    ["tpt.learned.v1.pll/Ub", "1"],
+    ["tpt.practice.v1.pll/Ub", "1"],
+    ["tpt.practice.v1.pll/Z", "1"],
+  ]);
   Object.assign(globalThis, {
     localStorage: {
       getItem: (key) => saved.get(key) ?? null,
@@ -130,6 +135,26 @@ test("Navigace a přehrávač", async (t) => {
     assert.equal(nodes.cases.children.length, 21);
   });
 
+  await t.test("Počítadlo PLL sleduje jen fajfky, včetně uložených", () => {
+    function checkCounts(learned, remaining) {
+      assert.equal(nodes.learnedCount.textContent, String(learned));
+      assert.equal(nodes.remainingCount.textContent, String(remaining));
+    }
+    const [z, checkbox] = nodes.cases.children[3].children;
+    checkCounts(2, 19);
+    nodes.practice.click();
+    z.click();
+    checkCounts(2, 19);
+    z.click();
+    nodes.practice.click();
+    checkbox.checked = true;
+    checkbox.onchange();
+    checkCounts(3, 18);
+    checkbox.checked = false;
+    checkbox.onchange();
+    checkCounts(2, 19);
+  });
+
   await t.test(
     "Zaškrtnutí je samostatné pro každé PLL a nemění přehrávání",
     () => {
@@ -153,6 +178,85 @@ test("Navigace a přehrávač", async (t) => {
       assert.equal(localStorage.getItem("tpt.learned.v1.pll/Rb"), null);
     },
   );
+
+  await t.test(
+    "Výběr k procvičení zachová případ i pozici, uložení a odebrání značek",
+    () => {
+      const [ua] = nodes.cases.children[0].children;
+      const [ub, learnedUb] = nodes.cases.children[1].children;
+      const [h, learnedH] = nodes.cases.children[2].children;
+      assert.equal(ub.dataset.practice, "true");
+      ua.click();
+      nodes.moves.children[2].click();
+      nodes.play.click();
+      nodes.practice.click();
+      assert.equal(running(), false);
+      assert.equal(nodes.practice["aria-pressed"], "true");
+      assert.equal(key("ArrowRight"), false);
+      ub.click();
+      assert.equal(learnedUb.checked, true);
+      assert.equal(localStorage.getItem("tpt.practice.v1.pll/Ub"), null);
+      ua.click();
+      h.click();
+      assert.equal(learnedH.checked, false);
+      assert.equal(h["aria-pressed"], "true");
+      nodes.practice.click();
+      assert.equal(nodes.pick.value, "pll/Ua");
+      assert.equal(nodes.bar.value, 2);
+      assert.equal(nodes.pick.dataset.practice, "true");
+      assert.equal(nodes.practice["aria-pressed"], "false");
+      assert.equal(h["aria-pressed"], "false");
+      assert.equal(h.dataset.practice, "true");
+      assert.equal(localStorage.getItem("tpt.practice.v1.pll/H"), "1");
+      assert.equal(localStorage.getItem("tpt.learned.v1.pll/H"), null);
+      h.click();
+      assert.equal(nodes.pick.value, "pll/H");
+      assert.equal(nodes.learned.checked, false);
+      nodes.learned.checked = true;
+      nodes.learned.onchange();
+      assert.equal(h.dataset.practice, "true");
+      assert.equal(learnedH.checked, true);
+      nodes.learned.checked = false;
+      nodes.learned.onchange();
+      assert.equal(h.dataset.practice, "true");
+      assert.equal(localStorage.getItem("tpt.practice.v1.pll/H"), "1");
+      nodes.practice.click();
+      ua.click();
+      key("Escape");
+      assert.equal(nodes.practice["aria-pressed"], "false");
+      assert.equal(nodes.pick.disabled, false);
+      assert.equal(localStorage.getItem("tpt.learned.v1.pll/Ua"), "1");
+    },
+  );
+
+  await t.test("Procvičit bez Umím přežije načtení i změny checkboxu", () => {
+    const [z, learnedZ] = nodes.cases.children[3].children;
+    z.click();
+    assert.equal(nodes.pick.dataset.practice, "true");
+    assert.equal(nodes.learned.checked, false);
+    for (const checked of [true, false]) {
+      learnedZ.checked = checked;
+      learnedZ.onchange();
+      assert.equal(nodes.learned.checked, checked);
+      assert.equal(nodes.pick.dataset.practice, "true");
+      assert.equal(localStorage.getItem("tpt.practice.v1.pll/Z"), "1");
+    }
+    nodes.practice.click();
+    z.click();
+    nodes.practice.click();
+    assert.equal(nodes.learned.checked, false);
+    assert.equal(localStorage.getItem("tpt.learned.v1.pll/Z"), null);
+    assert.equal(localStorage.getItem("tpt.practice.v1.pll/Z"), null);
+  });
+
+  await t.test("Odchod z tréninku ukončí režim výběru", () => {
+    nodes.practice.click();
+    navigate("#domu");
+    navigate("#algoritmy");
+    assert.equal(nodes.practice["aria-pressed"], "false");
+    assert.equal(nodes.practiceHint.hidden, true);
+    assert.equal(nodes.pick.disabled, false);
+  });
 
   await t.test(
     "Všech 21 PLL má správný zápis a lze vybrat kterýkoliv tah",
@@ -245,10 +349,18 @@ test("Navigace a přehrávač", async (t) => {
     nodes.pick.onchange({ target: { value: "custom" } });
     nodes.learned.checked = true;
     nodes.learned.onchange();
+    assert.equal(nodes.learnedCount.textContent, "2");
+    assert.equal(nodes.remainingCount.textContent, "19");
+    nodes.practice.click();
+    nodes.cases.children.at(-1).children[0].click();
+    nodes.practice.click();
+    assert.equal(nodes.pick.dataset.practice, "true");
+    assert.equal(localStorage.getItem("tpt.practice.v1.custom"), null);
     assert.equal(localStorage.getItem("tpt.learned.v1.custom"), null);
     nodes.edit.click();
     nodes.notation.value = "U R";
     nodes.load.click();
+    assert.equal(nodes.pick.dataset.practice, "false");
     assert.equal(nodes.learned.checked, false);
     nodes.cases.children[0].children[0].click();
     assert.equal(nodes.learned.checked, true);

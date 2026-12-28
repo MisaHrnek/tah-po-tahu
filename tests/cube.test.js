@@ -43,16 +43,76 @@ test("Čtyři čtvrtotáčky vracejí stav", () => {
     assert.equal(signature(s), signature(start()));
   }
 });
+
+// Reference positions predate alignment. Check the original core as well as
+// the new starting state, without regenerating positions.json.
+const finalTurns = { Ja: "U", Ra: "U'", Rb: "U'", Nb: "U" };
+const originalGc = "R2 F2 R U2 R U2 R' F R U R' U' R' F R2";
+
+function checkReference(name, turns, initial) {
+  let original = initial;
+  if (finalTurns[name]) {
+    assert.equal(turns.at(-1), finalTurns[name]);
+    original = frames(turns.slice(0, -1))[0];
+  }
+  if (name === "Gc") {
+    original = frames(parse(originalGc))[0];
+    // Same PLL up to U turns before and after the old algorithm. Plain
+    // centers can spin in place, so compare every edge and corner.
+    const expected = frames(parse("U2 " + originalGc + " U'"))[0];
+    const movable = (s) => s.filter((o) => o.home.filter(Boolean).length >= 2);
+    assert.equal(signature(movable(initial)), signature(movable(expected)));
+  }
+  assert.equal(
+    createHash("sha256").update(signature(original)).digest("hex"),
+    baseline[name],
+  );
+}
+
+// For each side, list the colors of the three upper stickers in position order.
+function row(state, axis, sign) {
+  return state
+    .filter((o) => o.p[1] === 1 && o.p[axis] === sign)
+    .sort((a, b) => a.p[2 - axis] - b.p[2 - axis])
+    .map((o) => {
+      const colorAxis = o.basis.findIndex((v) => v[axis] !== 0);
+      return ["LR", "DU", "BF"][colorAxis][o.home[colorAxis] > 0 ? 1 : 0];
+    })
+    .join("");
+}
+function matches(state) {
+  const colors =
+    row(state, 0, -1) + row(state, 0, 1) + row(state, 2, -1) + row(state, 2, 1);
+  return [...colors].filter((c, i) => c === "LLLRRRBBBFFF"[i]).length;
+}
+test("Všechny G mají světla nad levým středem, Gc má dvojici vzadu", () => {
+  for (const name of ["Ga", "Gb", "Gc", "Gd"]) {
+    const initial = frames(parse(pll[name]))[0];
+    assert.match(row(initial, 0, -1), /^L[^L]L$/, name);
+    if (name === "Gc") assert.equal(row(initial, 2, -1), "BRR");
+  }
+});
+test("Na a Nb mají zarovnané dvojice vpředu a vzadu", () => {
+  for (const name of ["Na", "Nb"]) {
+    const initial = frames(parse(pll[name]))[0];
+    assert.match(row(initial, 2, 1), /FF/);
+    assert.match(row(initial, 2, -1), /BB/);
+  }
+});
 for (const [name, alg] of Object.entries(pll))
-  test(name + " – původní pozice, vrstva, animace i řešení", () => {
+  test(name + " – zarovnání, vrstva, animace i řešení", () => {
     const turns = parse(alg),
       states = frames(turns),
       plan = makePlan(name, turns);
     assert(lessons[name]);
-    assert.equal(
-      createHash("sha256").update(signature(states[0])).digest("hex"),
-      baseline[name],
-    );
+    checkReference(name, turns, states[0]);
+    const aligned = matches(states[0]);
+    for (const turn of ["U", "U2", "U'"]) {
+      assert.ok(
+        matches(move(states[0], turn)) <= aligned,
+        name + " lze lépe zarovnat přes " + turn,
+      );
+    }
     assert.equal(signature(states.at(-1)), signature(start()));
     for (const o of states[0]) {
       if (o.home[1] < 1) assert.equal(o.p.join(), o.home.join());

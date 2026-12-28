@@ -1,5 +1,4 @@
 #training {
-  max-width: 1190px;
   margin: 0 auto;
   padding: clamp(24px, 4vh, 52px) 0 36px;
   width: calc(100% - 2 * var(--gutter));
@@ -32,7 +31,7 @@
 }
 .workspace {
   display: grid;
-  min-height: clamp(590px, 100svh - 236px, 790px);
+  min-height: clamp(590px, 100svh - 222px, 960px);
   grid-template-columns: clamp(326px, 30vw, 362px) minmax(0, 1fr);
   grid-template-areas:
     "library player"
@@ -53,9 +52,43 @@
   padding: 18px;
   gap: 18px;
 }
+@media (min-width: 1201px) {
+  .workspace {
+    grid-template-columns: clamp(362px, 25vw, 456px) minmax(0, 1fr);
+  }
+}
+.training-tools {
+  grid-area: pair;
+  display: flex;
+  gap: 12px;
+}
+#practice {
+  flex: 0 0 56px;
+  color: #ffa1a6;
+  border: 1px solid #594044;
+  background: #302629;
+}
+#practice svg {
+  width: 21px;
+}
+#practice:hover {
+  background: #473034;
+}
+#practice[aria-pressed="true"] {
+  background: #ffb0b3;
+  color: #381619;
+}
+#practice[aria-pressed="true"] svg {
+  color: inherit;
+  fill: currentColor;
+}
+#practiceHint {
+  color: #edd0d3;
+  line-height: 1.4;
+}
 .sets {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   background: var(--bg);
   padding: 4px;
   border-radius: 12px;
@@ -75,12 +108,26 @@
   border-radius: 9px;
   box-shadow: 0 1px 5px #0003;
 }
+.set-name,
 #total {
-  padding: 1px 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#total {
+  gap: 3px;
+  padding: 2px 6px;
   font-size: 12px;
-  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
   border-radius: 6px;
-  background: #394335;
+  background: #1d2025;
+}
+#learnedCount {
+  color: var(--accent);
+}
+#remainingCount {
+  color: #ffa1a6;
 }
 .sets svg {
   width: 15px;
@@ -173,6 +220,35 @@
   border-color: var(--accent);
   color: var(--accent);
   background: var(--tint);
+}
+#cases button[data-practice="true"] {
+  background: #59363c;
+  color: #ffdadc;
+}
+#cases button[data-practice="true"]:hover {
+  background: #6a4046;
+}
+#cases button[data-practice="true"]:not([aria-pressed="true"]) {
+  border-color: #89515a;
+}
+.library.selecting #cases button[aria-pressed="true"] {
+  border-color: #ffb0b3;
+}
+.library.selecting #learned,
+.library.selecting .learned {
+  display: none;
+}
+.library.selecting #cases button::after {
+  content: "+";
+  position: absolute;
+  right: 7px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.library.selecting #cases button[aria-pressed="true"]::after {
+  content: "✓";
+  color: #ffb0b3;
+  font-size: 15px;
 }
 .player {
   grid-area: player;
@@ -436,10 +512,26 @@ label svg {
   color: #152109;
 }
 .pair {
-  grid-area: pair;
-  padding: 10px 16px;
+  flex: 1;
+  padding: 10px 10px 10px 14px;
+  gap: 6px;
+}
+.pair .toggle {
+  gap: 7px;
+  white-space: normal;
+  text-wrap: balance;
+}
+#pair {
+  flex-shrink: 0;
+}
+.slot {
+  margin-left: auto;
+}
+.slot svg {
+  right: 2px;
 }
 .slot select {
+  padding-inline: 3px 21px;
   font-weight: 500;
   color: #c9cdd5;
 }
@@ -529,6 +621,20 @@ label svg {
   }
 }
 @media (min-width: 901px) and (max-width: 1200px) {
+  .training-tools {
+    gap: 8px;
+  }
+  #practice {
+    flex-basis: 50px;
+  }
+  .pair {
+    padding-inline: 8px 6px;
+    gap: 4px;
+  }
+  .pair .toggle,
+  .slot select {
+    font-size: 13px;
+  }
   .library {
     padding-inline: 12px;
   }
@@ -570,9 +676,23 @@ label svg {
     background: transparent;
     padding: 0;
     border: 0;
+    gap: 10px;
+  }
+  .library.selecting + .player {
+    display: none;
+  }
+  .set-active:has(#pick[data-practice="true"]) {
+    background: #59363c;
+    color: #ffdadc;
+  }
+  .library.selecting #cases {
+    display: grid;
+  }
+  .library.selecting .sets {
+    opacity: 0.6;
   }
   .sets {
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: minmax(0, 1fr) repeat(2, min(22%, 100px));
     background: var(--panel);
     border: 1px solid var(--line);
   }
@@ -586,7 +706,6 @@ label svg {
   .sets button {
     height: 44px;
   }
-  #total,
   #cases,
   #name {
     display: none;
@@ -621,6 +740,42 @@ label svg {
   }
 }
 @media (max-width: 540px) {
+  .sets {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 60px);
+  }
+  .set-name {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.25;
+    font-size: 13px;
+    min-width: 40px;
+  }
+  #total {
+    background: transparent;
+    padding: 0;
+    gap: 2px;
+  }
+  .training-tools {
+    gap: 8px;
+  }
+  #practice {
+    flex-basis: 50px;
+  }
+  .sets button svg {
+    display: none;
+  }
+  #cases button {
+    min-height: 44px;
+    padding: 5px 26px 5px 8px;
+    gap: 8px;
+    font-size: 15px;
+  }
+  #cases {
+    gap: 6px;
+  }
+  .case.custom button::after {
+    right: 12px;
+  }
   #training {
     padding-top: 16px;
     width: calc(100% - 24px);
@@ -686,9 +841,8 @@ label svg {
     padding: 0 13px 15px;
   }
   .pair {
-    gap: 0;
-    padding: 6px 10px;
-    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
   }
   .toggle {
     gap: 7px;
@@ -713,5 +867,32 @@ label svg {
   }
   .stage {
     padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 390px) {
+  .sets {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 50px);
+  }
+  .set-active {
+    padding-left: 8px;
+  }
+  #pick {
+    font-size: 13px;
+    padding-inline: 5px 20px;
+  }
+  .picker svg {
+    right: 2px;
+  }
+  #learned {
+    width: 32px;
+  }
+  #cases canvas {
+    width: 26px;
+    height: 26px;
+  }
+  #cases button {
+    gap: 6px;
+    padding-left: 6px;
   }
 }

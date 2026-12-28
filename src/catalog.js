@@ -1,3 +1,5 @@
+// The complete sequences include any final U adjustment. The inverse sets
+// the learning position for the preview and the player alike.
 export const pll = Object.freeze({
   Ua: "M2 U M U2 M' U M2",
   Ub: "M2 U' M U2 M' U' M2",
@@ -7,18 +9,18 @@ export const pll = Object.freeze({
   Ab: "x R2 D2 R U R' D2 R U' R x'",
   E: "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
   T: "R U R' U' R' F R2 U' R' U' R U R' F'",
-  Ja: "L' U' L F L' U' L U L F' L2 U L",
+  Ja: "L' U' L F L' U' L U L F' L2 U L U",
   Jb: "R U R' F' R U R' U' R' F R2 U' R' U'",
-  Ra: "R U R' F' R U2 R' U2 R' F R U R U2 R'",
-  Rb: "R' U2 R U2 R' F R U R' U' R' F' R2",
+  Ra: "R U R' F' R U2 R' U2 R' F R U R U2 R' U'",
+  Rb: "R' U2 R U2 R' F R U R' U' R' F' R2 U'",
   F: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
   Y: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
   V: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
   Na: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
-  Nb: "R' U L' U2 R U' L R' U L' U2 R U' L",
+  Nb: "R' U L' U2 R U' L R' U L' U2 R U' L U",
   Ga: "R2 U R' U R' U' R U' R2 D U' R' U R D'",
   Gb: "R' U' R U D' R2 U R' U R U' R U' R2 D",
-  Gc: "R2 F2 R U2 R U2 R' F R U R' U' R' F R2",
+  Gc: "R2 U' R U' R U R' U R2 D' U R U' R' D",
   Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
 });
 // IDs are independent of labels. Never add user input to the built-in sets.

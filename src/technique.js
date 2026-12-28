@@ -10,7 +10,6 @@ export function makePlan(name, turns) {
     V: { 1: 1, 12: -1, 14: 1, 16: -1 },
     Ga: { 1: -1, 9: -1 },
     Gb: { 6: -1, 10: -1, 14: 1 },
-    Gc: { 1: 1 },
     Gd: { 6: 1, 8: 0, 14: -1 },
   };
   return turns.map((t, i) => {
@@ -102,7 +101,6 @@ export function makePlan(name, turns) {
         left =
           ["Ua", "Ub", "H", "Z", "Ra", "Nb", "Na"].includes(name) ||
           (name === "Rb" && step === 2) ||
-          (name === "Gc" && step === 6) ||
           (name === "Vlastní" && prime);
         d.anim = left ? "U2'" : "U2";
       }

@@ -113,10 +113,21 @@
           </button>
         </div>
         <div class="workspace">
-          <aside class="library panel" aria-label="Výběr algoritmu">
+          <aside
+            id="library"
+            class="library panel"
+            aria-label="Výběr algoritmu"
+          >
             <div class="sets">
               <div class="set-active">
-                <span>PLL</span><span id="total"></span>
+                <span class="set-name"
+                  >PLL
+                  <span id="total" role="img"
+                    ><span id="learnedCount"></span>/<span
+                      id="remainingCount"
+                    ></span
+                  ></span>
+                </span>
                 <label class="picker">
                   <select id="pick" aria-label="Vybrat algoritmus"></select>
                   <svg aria-hidden="true"><use href="#dropdown" /></svg>
@@ -139,10 +150,24 @@
                   <path d="M8 10V7a4 4 0 0 1 8 0v3" />
                 </svg>
               </button>
+              <button
+                disabled
+                title="Připravujeme"
+                aria-label="F2L – připravujeme"
+              >
+                F2L
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                </svg>
+              </button>
             </div>
+            <small id="practiceHint" hidden
+              >Vyber algoritmy a potvrď vlajkou.</small
+            >
             <div id="cases"></div>
             <small id="saveWarning" role="status" hidden
-              >Zaškrtnutí se v tomto prohlížeči nemusí uložit.</small
+              >V tomto prohlížeči se označení nemusí uložit.</small
             >
           </aside>
 
@@ -211,19 +236,33 @@
             </div>
           </article>
 
-          <div class="pair panel">
-            <label class="toggle"
-              ><input id="pair" type="checkbox" />Zvýraznit F2L pár</label
+          <div class="training-tools">
+            <div class="pair panel">
+              <label class="toggle"
+                ><input id="pair" type="checkbox" />Zvýraznit F2L pár</label
+              >
+              <label class="slot">
+                <select id="slot" aria-label="Sledovaný F2L pár">
+                  <option value="1,1" selected>Pravý přední</option>
+                  <option value="1,-1">Pravý zadní</option>
+                  <option value="-1,1">Levý přední</option>
+                  <option value="-1,-1">Levý zadní</option>
+                </select>
+                <svg aria-hidden="true"><use href="#dropdown" /></svg>
+              </label>
+            </div>
+            <button
+              id="practice"
+              class="panel"
+              aria-label="Označit algoritmy k procvičení"
+              aria-pressed="false"
+              aria-controls="cases"
+              title="Označit algoritmy k procvičení"
             >
-            <label class="slot">
-              <select id="slot" aria-label="Sledovaný F2L pár">
-                <option value="1,1">Pravý přední</option>
-                <option value="1,-1" selected>Pravý zadní</option>
-                <option value="-1,1">Levý přední</option>
-                <option value="-1,-1">Levý zadní</option>
-              </select>
-              <svg aria-hidden="true"><use href="#dropdown" /></svg>
-            </label>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 21V4c6-5 8 4 15 0v10c-7 4-9-5-15 0" />
+              </svg>
+            </button>
           </div>
         </div>
       </section>

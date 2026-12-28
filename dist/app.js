@@ -101,18 +101,18 @@
     Ab: "x R2 D2 R U R' D2 R U' R x'",
     E: "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
     T: "R U R' U' R' F R2 U' R' U' R U R' F'",
-    Ja: "L' U' L F L' U' L U L F' L2 U L",
+    Ja: "L' U' L F L' U' L U L F' L2 U L U",
     Jb: "R U R' F' R U R' U' R' F R2 U' R' U'",
-    Ra: "R U R' F' R U2 R' U2 R' F R U R U2 R'",
-    Rb: "R' U2 R U2 R' F R U R' U' R' F' R2",
+    Ra: "R U R' F' R U2 R' U2 R' F R U R U2 R' U'",
+    Rb: "R' U2 R U2 R' F R U R' U' R' F' R2 U'",
     F: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
     Y: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
     V: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
     Na: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
-    Nb: "R' U L' U2 R U' L R' U L' U2 R U' L",
+    Nb: "R' U L' U2 R U' L R' U L' U2 R U' L U",
     Ga: "R2 U R' U R' U' R U' R2 D U' R' U R D'",
     Gb: "R' U' R U D' R2 U R' U R U' R U' R2 D",
-    Gc: "R2 F2 R U2 R U2 R' F R U R' U' R' F R2",
+    Gc: "R2 U' R U' R U R' U R2 D' U R U' R' D",
     Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'"
   });
   var sets = [{ id: "pll", label: "PLL", cases: pll }];
@@ -225,23 +225,81 @@
   var dlg = $("editor");
   var input = $("notation");
   var catalog = createCatalog();
+  var activeGroup = "pll";
   var activeId;
   var pendingFrame;
   var CUSTOM = "custom";
   var caseControls = /* @__PURE__ */ new Map();
-  var learnedKey = (id) => "tpt.learned.v1." + id;
-  function setLearned(id, checked) {
-    caseControls.get(id).checkbox.checked = checked;
-    if (id === activeId) $("learned").checked = checked;
-    if (id === CUSTOM) return;
+  var selecting = false;
+  function loadFlag(id, flag) {
+    if (id === CUSTOM) return false;
     try {
-      const key = learnedKey(id);
-      if (checked) localStorage.setItem(key, "1");
+      return localStorage.getItem("tpt." + flag + ".v1." + id) === "1";
+    } catch {
+      $("saveWarning").hidden = false;
+      return false;
+    }
+  }
+  function saveFlag(id, flag, value) {
+    if (id === CUSTOM) return;
+    const key = "tpt." + flag + ".v1." + id;
+    try {
+      if (value) localStorage.setItem(key, "1");
       else localStorage.removeItem(key);
     } catch {
       $("saveWarning").hidden = false;
     }
   }
+  function refreshCase(id) {
+    const { button, checkbox, option, practice } = caseControls.get(id);
+    const { label } = catalog.get(id);
+    button.setAttribute("aria-pressed", selecting ? practice : id === activeId);
+    button.dataset.practice = String(practice);
+    button.title = selecting ? (practice ? "Odebrat z procvi\u010Dov\xE1n\xED \xB7 " : "P\u0159idat k procvi\u010Den\xED \xB7 ") + label : label + (practice ? " \xB7 K procvi\u010Den\xED" : "");
+    button.setAttribute("aria-label", button.title);
+    const optionLabel = (practice ? "\u2691 " : "") + label;
+    if (option.textContent !== optionLabel) option.textContent = optionLabel;
+    if (id === activeId) {
+      $("learned").checked = checkbox.checked;
+      $("learned").setAttribute("aria-label", checkbox.title);
+      $("pick").dataset.practice = String(practice);
+    }
+  }
+  function updateProgress() {
+    let learned = 0, remaining = 0;
+    for (const { id, group } of catalog.values()) {
+      if (group !== activeGroup) continue;
+      if (caseControls.get(id).checkbox.checked) learned++;
+      else remaining++;
+    }
+    $("learnedCount").textContent = String(learned);
+    $("remainingCount").textContent = String(remaining);
+    const description = "Um\xEDm " + learned + ", zb\xFDv\xE1 " + remaining;
+    $("total").title = description;
+    $("total").setAttribute("aria-label", description);
+  }
+  function setLearned(id, checked) {
+    caseControls.get(id).checkbox.checked = checked;
+    saveFlag(id, "learned", checked);
+    refreshCase(id);
+    updateProgress();
+  }
+  function setPractice(id, marked) {
+    caseControls.get(id).practice = marked;
+    saveFlag(id, "practice", marked);
+    refreshCase(id);
+  }
+  function selectCases(enabled) {
+    selecting = enabled;
+    if (selecting) run(0);
+    $("library").classList.toggle("selecting", selecting);
+    $("practice").setAttribute("aria-pressed", selecting);
+    $("practice").title = selecting ? "Dokon\u010Dit v\xFDb\u011Br" : "Ozna\u010Dit algoritmy k procvi\u010Den\xED";
+    $("practiceHint").hidden = !selecting;
+    $("pick").disabled = selecting;
+    for (const id of caseControls.keys()) refreshCase(id);
+  }
+  $("practice").onclick = () => selectCases(!selecting);
   $("learned").onchange = () => setLearned(activeId, $("learned").checked);
   function draw() {
     paint({ cv, ctx, ts, states, pos, yaw, pitch });
@@ -253,8 +311,8 @@
   var last = 0;
   var repeat = false;
   var wait = 0;
-  var yaw = -0.62;
-  var pitch = 0.54;
+  var yaw;
+  var pitch;
   var drag;
   var icons = {
     reset: "M4 5H7V19H4ZM20 5V19L8 12Z",
@@ -309,6 +367,10 @@
     $("moves").scrollTop = 0;
     update();
   }
+  function resetView() {
+    yaw = -0.62 + (activeId === "pll/Ja" ? Math.PI / 2 : 0);
+    pitch = 0.54;
+  }
   function choose(id) {
     const item = catalog.get(id);
     activeId = id;
@@ -316,11 +378,7 @@
     states = frames(ts);
     $("name").textContent = item.label;
     $("pick").value = id;
-    const { checkbox } = caseControls.get(id);
-    $("learned").checked = checkbox.checked;
-    $("learned").setAttribute("aria-label", checkbox.title);
-    for (const [caseId, { button }] of caseControls)
-      button.setAttribute("aria-pressed", caseId === id);
+    for (const caseId of caseControls.keys()) refreshCase(caseId);
     $("moves").replaceChildren(
       ...ts.map((t, i) => {
         let b = document.createElement("button");
@@ -331,14 +389,13 @@
       })
     );
     $("bar").max = ts.length;
-    yaw = -0.62;
-    pitch = 0.54;
+    resetView();
     seek(0);
   }
   function add(item) {
-    $("pick").add(new Option(item.label, item.id));
+    const option = new Option(item.label, item.id);
+    $("pick").add(option);
     const b = document.createElement("button");
-    b.title = item.label;
     b.textContent = item.name;
     if (item.group === "pll") {
       const preview = document.createElement("canvas");
@@ -347,21 +404,23 @@
       b.prepend(preview);
     }
     b.dataset.id = item.id;
-    b.onclick = () => choose(item.id);
+    b.onclick = () => {
+      if (!selecting) return choose(item.id);
+      setPractice(item.id, !caseControls.get(item.id).practice);
+    };
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.className = "learned";
     checkbox.title = "Um\xEDm " + item.label;
     checkbox.setAttribute("aria-label", checkbox.title);
-    if (item.id !== CUSTOM) {
-      try {
-        checkbox.checked = localStorage.getItem(learnedKey(item.id)) === "1";
-      } catch {
-        $("saveWarning").hidden = false;
-      }
-    }
+    checkbox.checked = loadFlag(item.id, "learned");
     checkbox.onchange = () => setLearned(item.id, checkbox.checked);
-    caseControls.set(item.id, { button: b, checkbox });
+    caseControls.set(item.id, {
+      button: b,
+      checkbox,
+      option,
+      practice: loadFlag(item.id, "practice")
+    });
     const tile = document.createElement("div");
     tile.className = item.id === CUSTOM ? "case custom" : "case";
     tile.append(b, checkbox);
@@ -370,8 +429,7 @@
   $("pick").onchange = (e) => choose(e.target.value);
   $("bar").oninput = (e) => seek(+e.target.value);
   $("home").onclick = () => {
-    yaw = -0.62;
-    pitch = 0.54;
+    resetView();
     update();
   };
   $("pair").onchange = draw;
@@ -442,6 +500,7 @@
   };
   cv.onlostpointercapture = () => drag = null;
   $("edit").onclick = () => {
+    if (selecting) selectCases(false);
     run(0);
     input.value = catalog.get(activeId).algorithm;
     $("err").textContent = "";
@@ -465,13 +524,22 @@
       algorithm: turns.join(" ")
     };
     if (!catalog.has(CUSTOM)) add(item);
-    else if (catalog.get(CUSTOM).algorithm !== item.algorithm)
+    else if (catalog.get(CUSTOM).algorithm !== item.algorithm) {
       setLearned(CUSTOM, false);
+      setPractice(CUSTOM, false);
+    }
     catalog.set(CUSTOM, item);
     choose(CUSTOM);
     dlg.close();
   };
   function onKey(e) {
+    if (selecting) {
+      if (e.key === "Escape" && !$("menu").open && !dlg.open) {
+        selectCases(false);
+        $("practice").focus();
+      }
+      return;
+    }
     if ($("menu").open || e.defaultPrevented || dlg.open || e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable || ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(e.target.tagName))
       return;
     if (e.code === "Space") {
@@ -489,8 +557,8 @@
   var canvasSize = new ResizeObserver(draw);
   function activate() {
     if (!activeId) {
-      $("total").textContent = catalog.size;
       catalog.forEach(add);
+      updateProgress();
       choose("pll/Rb");
     } else update();
     canvasSize.observe(cv);
@@ -498,6 +566,7 @@
     document.addEventListener("visibilitychange", onVisibilityChange);
   }
   function deactivate() {
+    if (selecting) selectCases(false);
     run(0);
     drag = null;
     if (dlg.open) dlg.close();

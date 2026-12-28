@@ -90,7 +90,7 @@ export const lessons = {
     "ZvelsPYpr8w",
     0,
     "Mike Shi",
-    "Vyber druhou variantu Ja s levou rukou. Levé zápěstí pracuje podobně jako pravé u Jb. Závěrečné dorovnání z videa tu vynech.",
+    "Vyber druhou variantu Ja s levou rukou. Levé zápěstí pracuje podobně jako pravé u Jb. Nakonec dorovnej vršek tahem U.",
     {
       4: "Levý palec zvedne levý dolní roh. Před dalším tahem vrať palec dopředu.",
       10: "Po L je levý palec dole. Stáhni roh levým ukazováčkem a připrav L2.",
@@ -111,7 +111,7 @@ export const lessons = {
     "n9dzIvBxY4Q",
     388,
     "Mike Shi",
-    "Začátek je stejný jako u Jb. Po prvním F′ přejdi na dvě půlotáčky vršku oddělené tahem pravou vrstvou.",
+    "Začátek je stejný jako u Jb. Po prvním F′ přejdi na dvě půlotáčky vršku oddělené tahem pravou vrstvou. Závěrečné U′ dorovná vršek.",
     {
       6: "Dva cvrnky levou rukou, ať se pravá může vrátit.",
       10: "Pravý palec je po R′ dole. Po F vrať pravou vrstvu nahoru.",
@@ -122,7 +122,7 @@ export const lessons = {
     "n9dzIvBxY4Q",
     388,
     "Mike Shi",
-    "Zkus první U2 levou a druhé pravou rukou. Mike Shi doporučuje na dvě U2 vystřídat obě ruce. Na konci nech pravý palec dole pro R2.",
+    "Zkus první U2 levou a druhé pravou rukou. Mike Shi doporučuje na dvě U2 vystřídat obě ruce. Nech pravý palec dole pro R2 a nakonec dorovnej vršek tahem U′.",
     {
       2: "Po R′ použij levou ruku, pravá zůstane připravená na návrat.",
       4: "Druhé U2 zkus pravou rukou z předního úchopu.",
@@ -177,7 +177,7 @@ export const lessons = {
     "cBb9xltNUnM",
     1147,
     "SpeedCubeReview",
-    "Dvakrát stejných sedm tahů. Použij při obou opakováních stejný úchop. Video dokládá tuto kratší opakovanou variantu.",
+    "Dvakrát stejných sedm tahů. Použij při obou opakováních stejný úchop. Po druhém opakování dorovnej vršek tahem U.",
     {
       4: "Po L′ uvolni levé prsty pro dvojitý cvrnk. Pokud ti to nesedí, zkus U2 pravou.",
       8: "Druhý blok začni stejně jako první.",
@@ -204,17 +204,8 @@ export const lessons = {
       5: "Při spojení s U táhnou oba pravé prsty k tobě.",
     },
   ],
-  Gc: [
-    "TWN9LNCHQY8",
-    0,
-    "J Perm",
-    "Ve videu vyber Gc začínající R2 F2. První dvě půlotáčky dělej zvlášť. Druhé U2 zkus opačnou rukou než první.",
-    {
-      2: "Pravým ukazováčkem a pak prostředníčkem stáhni postupně dva rohy.",
-      6: "Převezmi vršek levou rukou, pravá bude otáčet zpět.",
-      14: "Po stažení rohu následuje už jen R2.",
-    },
-  ],
+  // The old R2 F2 video and its turn numbers do not match this variant.
+  Gc: [null, 0, null, "Začni se zarovnanými světly vlevo a dvojicí vzadu.", {}],
   Gd: [
     "6ZSr3T8cyRg",
     800,
