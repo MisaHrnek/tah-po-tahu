@@ -1753,7 +1753,7 @@
   var menu = $("menu");
   var links = document.querySelectorAll("nav a");
   var pages = {
-    "#domu": { section: $("landing"), title: "Dom\u016F", ...timer_view_exports },
+    "#domu": { section: $("landing"), title: "Timer", ...timer_view_exports },
     "#algoritmy": {
       section: $("training"),
       title: "U\u010Den\xED algoritm\u016F",

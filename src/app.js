@@ -5,7 +5,7 @@ import { $ } from "./ui.js";
 const menu = $("menu");
 const links = document.querySelectorAll("nav a");
 const pages = {
-  "#domu": { section: $("landing"), title: "Domů", ...stopwatch },
+  "#domu": { section: $("landing"), title: "Timer", ...stopwatch },
   "#algoritmy": {
     section: $("training"),
     title: "Učení algoritmů",

@@ -122,7 +122,7 @@ svg {
   gap: 22px;
 }
 #openMenu {
-  margin-left: -10px;
+  display: none;
 }
 #openMenu svg {
   width: 24px;
@@ -417,6 +417,10 @@ html:has(dialog[open]) {
   :root {
     --header: 62px;
     --gutter: 16px;
+  }
+  #openMenu {
+    display: inline-flex;
+    margin-left: -10px;
   }
   .top-inner {
     gap: 7px;
