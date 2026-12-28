@@ -121,6 +121,12 @@
                   <select id="pick" aria-label="Vybrat algoritmus"></select>
                   <svg aria-hidden="true"><use href="#dropdown" /></svg>
                 </label>
+                <input
+                  id="learned"
+                  class="learned"
+                  type="checkbox"
+                  aria-label="Umím vybraný algoritmus"
+                />
               </div>
               <button
                 disabled
@@ -135,6 +141,9 @@
               </button>
             </div>
             <div id="cases"></div>
+            <small id="saveWarning" role="status" hidden
+              >Zaškrtnutí se v tomto prohlížeči nemusí uložit.</small
+            >
           </aside>
 
           <article class="player panel" aria-label="Přehrávač algoritmu">
@@ -157,14 +166,6 @@
               </div>
               <div class="viewport">
                 <canvas id="cube" aria-label="Otočná 3D kostka"></canvas>
-              </div>
-              <div class="hint">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="m3 8 3-3M3 8l3 3M21 8l-3-3M21 8l-3 3M3 8h6m6 0h6M9 15V8a2 2 0 0 1 4 0v4l5 1a2 2 0 0 1 1.5 2.5L18 21h-8l-5-6a1.7 1.7 0 0 1 2.4-2.4L9 14"
-                  />
-                </svg>
-                Tažením otočíš kostku
               </div>
             </div>
             <div class="playback">

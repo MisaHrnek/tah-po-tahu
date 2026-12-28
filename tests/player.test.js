@@ -25,8 +25,8 @@ function setup() {
         delete this[k];
       },
       add() {},
-      append(a) {
-        this.children.push(a);
+      append(...items) {
+        this.children.push(...items);
       },
       prepend(a) {
         this.children.unshift(a);
@@ -60,7 +60,13 @@ function setup() {
   nodes.show.checked = true;
   nodes.speed.value = 1;
   let pending = null;
+  const saved = new Map([["tpt.learned.v1.pll/Ua", "1"]]);
   Object.assign(globalThis, {
+    localStorage: {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => saved.set(key, value),
+      removeItem: (key) => saved.delete(key),
+    },
     document: Object.assign(new EventTarget(), {
       getElementById: (id) => nodes[id],
       createElement: el,
@@ -125,6 +131,30 @@ test("Navigace a přehrávač", async (t) => {
   });
 
   await t.test(
+    "Zaškrtnutí je samostatné pro každé PLL a nemění přehrávání",
+    () => {
+      const [ua, learnedUa] = nodes.cases.children[0].children;
+      assert.equal(learnedUa.checked, true);
+      assert.equal(nodes.learned.checked, false);
+      nodes.moves.children[2].click();
+      nodes.play.click();
+      learnedUa.checked = false;
+      learnedUa.onchange();
+      assert.equal(localStorage.getItem("tpt.learned.v1.pll/Ua"), null);
+      assert.equal(nodes.pick.value, "pll/Rb");
+      assert.equal(nodes.bar.value, 2);
+      assert.equal(running(), true);
+      ua.click();
+      assert.equal(nodes.learned.checked, false);
+      nodes.learned.checked = true;
+      nodes.learned.onchange();
+      assert.equal(learnedUa.checked, true);
+      assert.equal(localStorage.getItem("tpt.learned.v1.pll/Ua"), "1");
+      assert.equal(localStorage.getItem("tpt.learned.v1.pll/Rb"), null);
+    },
+  );
+
+  await t.test(
     "Všech 21 PLL má správný zápis a lze vybrat kterýkoliv tah",
     () => {
       for (const item of createCatalog().values()) {
@@ -147,7 +177,7 @@ test("Navigace a přehrávač", async (t) => {
   await t.test(
     "Po odchodu se přehrávání zastaví, volba a pozice zůstanou",
     () => {
-      nodes.cases.children[0].click();
+      nodes.cases.children[0].children[0].click();
       nodes.moves.children[2].click();
       assert.equal(key("Space"), true);
       frames(3);
@@ -200,7 +230,7 @@ test("Navigace a přehrávač", async (t) => {
       nodes.show.checked = false;
       nodes.show.onchange();
       assert.equal(nodes.moves.hidden, true);
-      nodes.cases.children[0].click();
+      nodes.cases.children[0].children[0].click();
       assert.equal(nodes.moves.hidden, true);
       assert.equal(nodes.name.textContent, "Ua perm");
       assert.equal(nodes.moves.children.length, 7);
@@ -208,6 +238,32 @@ test("Navigace a přehrávač", async (t) => {
       assert.equal(running(), true);
       nodes.play.click();
       assert.equal(running(), false);
+    },
+  );
+
+  await t.test("Nový vlastní zápis nepřebírá zaškrtnutí předchozího", () => {
+    nodes.pick.onchange({ target: { value: "custom" } });
+    nodes.learned.checked = true;
+    nodes.learned.onchange();
+    assert.equal(localStorage.getItem("tpt.learned.v1.custom"), null);
+    nodes.edit.click();
+    nodes.notation.value = "U R";
+    nodes.load.click();
+    assert.equal(nodes.learned.checked, false);
+    nodes.cases.children[0].children[0].click();
+    assert.equal(nodes.learned.checked, true);
+  });
+  await t.test(
+    "Při nedostupném úložišti zůstává stav v otevřené stránce",
+    () => {
+      localStorage.removeItem = () => {
+        throw Error("blocked");
+      };
+      nodes.learned.checked = false;
+      nodes.learned.onchange();
+      assert.equal(nodes.saveWarning.hidden, false);
+      nodes.cases.children[0].children[0].click();
+      assert.equal(nodes.learned.checked, false);
     },
   );
 });

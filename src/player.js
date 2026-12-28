@@ -9,6 +9,23 @@ const cv = $("cube"),
 const catalog = createCatalog();
 let activeId, pendingFrame;
 const CUSTOM = "custom";
+const caseControls = new Map();
+const learnedKey = (id) => "tpt.learned.v1." + id;
+
+function setLearned(id, checked) {
+  caseControls.get(id).checkbox.checked = checked;
+  if (id === activeId) $("learned").checked = checked;
+  if (id === CUSTOM) return;
+  try {
+    const key = learnedKey(id);
+    if (checked) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
+  } catch {
+    $("saveWarning").hidden = false;
+  }
+}
+$("learned").onchange = () => setLearned(activeId, $("learned").checked);
+
 function draw() {
   paint({ cv, ctx, ts, states, pos, yaw, pitch });
 }
@@ -91,8 +108,11 @@ function choose(id) {
   states = frames(ts);
   $("name").textContent = item.label;
   $("pick").value = id;
-  for (const b of $("cases").children)
-    b.setAttribute("aria-pressed", b.dataset.id === id);
+  const { checkbox } = caseControls.get(id);
+  $("learned").checked = checkbox.checked;
+  $("learned").setAttribute("aria-label", checkbox.title);
+  for (const [caseId, { button }] of caseControls)
+    button.setAttribute("aria-pressed", caseId === id);
   $("moves").replaceChildren(
     ...ts.map((t, i) => {
       let b = document.createElement("button");
@@ -120,7 +140,26 @@ function add(item) {
   }
   b.dataset.id = item.id;
   b.onclick = () => choose(item.id);
-  $("cases").append(b);
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "learned";
+  checkbox.title = "Umím " + item.label;
+  checkbox.setAttribute("aria-label", checkbox.title);
+  if (item.id !== CUSTOM) {
+    try {
+      checkbox.checked = localStorage.getItem(learnedKey(item.id)) === "1";
+    } catch {
+      $("saveWarning").hidden = false;
+    }
+  }
+  checkbox.onchange = () => setLearned(item.id, checkbox.checked);
+  caseControls.set(item.id, { button: b, checkbox });
+
+  const tile = document.createElement("div");
+  tile.className = item.id === CUSTOM ? "case custom" : "case";
+  tile.append(b, checkbox);
+  $("cases").append(tile);
 }
 $("pick").onchange = (e) => choose(e.target.value);
 $("bar").oninput = (e) => seek(+e.target.value);
@@ -221,6 +260,8 @@ $("load").onclick = () => {
     algorithm: turns.join(" "),
   };
   if (!catalog.has(CUSTOM)) add(item);
+  else if (catalog.get(CUSTOM).algorithm !== item.algorithm)
+    setLearned(CUSTOM, false);
   catalog.set(CUSTOM, item);
   choose(CUSTOM);
   dlg.close();
