@@ -1,29 +1,38 @@
 import { move, rot } from "./cube.js";
 import { $, palette } from "./ui.js";
 
-// Top view of a PLL case. The four strips show the actual side stickers.
-export function paintPreview(canvas, state) {
+// PLL shows the side colors. OLL only depends on the direction of yellow.
+export function paintPreview(canvas, state, group) {
+  const oll = group === "oll";
+  const yellow = palette[1][1];
+  const step = oll ? 25 : 23;
+  const tile = step - 3;
+  const sideWidth = oll ? 5 : 10;
+  const sideOffset = oll ? 42.5 : 42;
   canvas.width = canvas.height = 96;
   const ctx = canvas.getContext("2d");
   function sticker(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, 2);
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, oll ? 2.5 : 2);
     ctx.fill();
   }
   for (const piece of state) {
     const [x, y, z] = piece.p;
     if (y !== 1) continue;
-    const cx = 48 + 23 * x,
-      cy = 48 + 23 * z;
-    sticker(cx, cy, 20, 20, "#b8bec7");
+    const cx = 48 + step * x,
+      cy = 48 + step * z;
+    const top = piece.basis[1][1] === 1;
+    sticker(cx, cy, tile, tile, oll ? (top ? yellow : "#505661") : "#b8bec7");
     for (const axis of [0, 2]) {
       const sign = piece.p[axis];
       if (!sign) continue;
       const original = piece.basis.findIndex((v) => v[axis] !== 0);
       const color = palette[original][piece.home[original] === 1 ? 1 : 0];
-      if (axis === 0) sticker(48 + sign * 42, cy, 10, 20, color);
-      else sticker(cx, 48 + sign * 42, 20, 10, color);
+      if (oll && color !== yellow) continue;
+      const side = 48 + sign * sideOffset;
+      if (axis === 0) sticker(side, cy, sideWidth, 20, color);
+      else sticker(cx, side, 20, sideWidth, color);
     }
   }
 }

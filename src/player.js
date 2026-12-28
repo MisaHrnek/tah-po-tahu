@@ -1,5 +1,5 @@
 import { frames, parse } from "./cube.js";
-import { createCatalog } from "./catalog.js";
+import { createCatalog, sets } from "./catalog.js";
 import { paint, paintPreview } from "./renderer.js";
 import { $ } from "./ui.js";
 const cv = $("cube"),
@@ -7,7 +7,11 @@ const cv = $("cube"),
   dlg = $("editor"),
   input = $("notation");
 const catalog = createCatalog();
-const activeGroup = "pll";
+const lastCase = new Map([
+  ["pll", "pll/Rb"],
+  ["oll", "oll/1"],
+]);
+let activeGroup;
 let activeId, pendingFrame;
 const CUSTOM = "custom";
 const caseControls = new Map();
@@ -35,7 +39,8 @@ function saveFlag(id, flag, value) {
 
 function refreshCase(id) {
   const { button, checkbox, option, practice } = caseControls.get(id);
-  const { label } = catalog.get(id);
+  const item = catalog.get(id);
+  const label = item.family ? item.label + " · " + item.family : item.label;
   button.setAttribute("aria-pressed", selecting ? practice : id === activeId);
   button.dataset.practice = String(practice);
   button.title = selecting
@@ -52,26 +57,27 @@ function refreshCase(id) {
   }
 }
 
-function updateProgress() {
+function updateProgress(groupId) {
+  if (groupId === CUSTOM) return;
   let learned = 0,
     remaining = 0;
   for (const { id, group } of catalog.values()) {
-    if (group !== activeGroup) continue;
+    if (group !== groupId) continue;
     if (caseControls.get(id).checkbox.checked) learned++;
     else remaining++;
   }
-  $("learnedCount").textContent = String(learned);
-  $("remainingCount").textContent = String(remaining);
+  $(groupId + "LearnedCount").textContent = String(learned);
+  $(groupId + "RemainingCount").textContent = String(remaining);
   const description = "Umím " + learned + ", zbývá " + remaining;
-  $("total").title = description;
-  $("total").setAttribute("aria-label", description);
+  $(groupId + "Total").title = description;
+  $(groupId + "Total").setAttribute("aria-label", description);
 }
 
 function setLearned(id, checked) {
   caseControls.get(id).checkbox.checked = checked;
   saveFlag(id, "learned", checked);
   refreshCase(id);
-  updateProgress();
+  updateProgress(catalog.get(id).group);
 }
 function setPractice(id, marked) {
   caseControls.get(id).practice = marked;
@@ -128,10 +134,11 @@ function update() {
   let i = Math.floor(pos);
   $("bar").value = i;
   $("bar").style.setProperty("--progress", (100 * i) / ts.length + "%");
+  const done = catalog.get(activeId).group === "oll" ? "OLL hotovo" : "Složeno";
   $("count").textContent =
     pos === ts.length
-      ? "Složeno · " + ts.length + " / " + ts.length
-      : "Tah " + (i + 1) + " z " + ts.length;
+      ? `${done} · ${ts.length} / ${ts.length}`
+      : `Tah ${i + 1} z ${ts.length}`;
   $("prev").disabled = pos <= 0;
   $("next").disabled = pos >= ts.length;
   const list = $("moves");
@@ -176,12 +183,34 @@ function resetView() {
   yaw = -0.62 + (activeId === "pll/Ja" ? Math.PI / 2 : 0);
   pitch = 0.54;
 }
+function showGroup(group) {
+  if (activeGroup === group) return;
+  if (selecting) selectCases(false);
+  activeGroup = group;
+  $("library").dataset.group = group;
+  for (const set of sets)
+    $(set.id).setAttribute("aria-pressed", set.id === group);
+  const visible = [];
+  for (const item of catalog.values()) {
+    if (item.group === group || item.id === CUSTOM)
+      visible.push(caseControls.get(item.id));
+  }
+  $("cases").replaceChildren(...visible.map((c) => c.tile));
+  $("cases").scrollTop = 0;
+  $("pick").replaceChildren(...visible.map((c) => c.option));
+  choose(lastCase.get(group));
+}
+
 function choose(id) {
   const item = catalog.get(id);
   activeId = id;
+  if (id !== CUSTOM) lastCase.set(item.group, id);
   ts = parse(item.algorithm);
   states = frames(ts);
   $("name").textContent = item.label;
+  $("family").textContent = item.family ?? "";
+  $("pickedPreview").hidden = id === CUSTOM;
+  if (id !== CUSTOM) paintPreview($("pickedPreview"), states[0], item.group);
   $("pick").value = id;
   for (const caseId of caseControls.keys()) refreshCase(caseId);
   $("moves").replaceChildren(
@@ -199,13 +228,12 @@ function choose(id) {
 }
 function add(item) {
   const option = new Option(item.label, item.id);
-  $("pick").add(option);
   const b = document.createElement("button");
   b.textContent = item.name;
-  if (item.group === "pll") {
+  if (item.id !== CUSTOM) {
     const preview = document.createElement("canvas");
     preview.setAttribute("aria-hidden", "true");
-    paintPreview(preview, frames(parse(item.algorithm))[0]);
+    paintPreview(preview, frames(parse(item.algorithm))[0], item.group);
     b.prepend(preview);
   }
   b.dataset.id = item.id;
@@ -221,17 +249,21 @@ function add(item) {
   checkbox.setAttribute("aria-label", checkbox.title);
   checkbox.checked = loadFlag(item.id, "learned");
   checkbox.onchange = () => setLearned(item.id, checkbox.checked);
+  const tile = document.createElement("div");
+  tile.className = item.id === CUSTOM ? "case custom" : "case";
+  tile.append(b, checkbox);
   caseControls.set(item.id, {
+    tile,
     button: b,
     checkbox,
     option,
     practice: loadFlag(item.id, "practice"),
   });
 
-  const tile = document.createElement("div");
-  tile.className = item.id === CUSTOM ? "case custom" : "case";
-  tile.append(b, checkbox);
-  $("cases").append(tile);
+  if (item.id === CUSTOM) {
+    $("cases").append(tile);
+    $("pick").add(option);
+  }
 }
 $("pick").onchange = (e) => choose(e.target.value);
 $("bar").oninput = (e) => seek(+e.target.value);
@@ -393,8 +425,11 @@ const canvasSize = new ResizeObserver(draw);
 export function activate() {
   if (!activeId) {
     catalog.forEach(add);
-    updateProgress();
-    choose("pll/Rb");
+    for (const set of sets) {
+      $(set.id).onclick = () => showGroup(set.id);
+      updateProgress(set.id);
+    }
+    showGroup("pll");
   } else update();
   canvasSize.observe(cv);
   document.addEventListener("keydown", onKey);

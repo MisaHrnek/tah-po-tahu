@@ -1,7 +1,14 @@
 import { build, context } from "esbuild";
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 if (process.argv.includes("--serve")) {
-  const server = await context({});
+  // Include the OLL data outside src without exposing the whole repository.
+  const server = await context({
+    entryPoints: ["src/app.js"],
+    bundle: true,
+    format: "esm",
+    outfile: "src/app.js",
+    write: false,
+  });
   const { port } = await server.serve({
     servedir: "src",
     host: "127.0.0.1",

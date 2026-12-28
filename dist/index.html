@@ -102,53 +102,29 @@
         </div>
       </section>
 
-      <section id="training" aria-labelledby="heading" tabindex="-1" hidden>
-        <div class="training-heading">
-          <h1 id="heading">Učení algoritmů</h1>
-          <button id="edit" class="secondary" aria-label="Vlastní algoritmus">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            <span>Vlastní<span class="long"> algoritmus</span></span>
-          </button>
-        </div>
+      <section id="training" aria-label="Učení algoritmů" tabindex="-1" hidden>
         <div class="workspace">
           <aside
             id="library"
             class="library panel"
             aria-label="Výběr algoritmu"
           >
-            <div class="sets">
-              <div class="set-active">
-                <span class="set-name"
-                  >PLL
-                  <span id="total" role="img"
-                    ><span id="learnedCount"></span>/<span
-                      id="remainingCount"
-                    ></span
-                  ></span>
-                </span>
-                <label class="picker">
-                  <select id="pick" aria-label="Vybrat algoritmus"></select>
-                  <svg aria-hidden="true"><use href="#dropdown" /></svg>
-                </label>
-                <input
-                  id="learned"
-                  class="learned"
-                  type="checkbox"
-                  aria-label="Umím vybraný algoritmus"
-                />
-              </div>
-              <button
-                disabled
-                title="Připravujeme"
-                aria-label="OLL – připravujeme"
-              >
+            <div class="sets" role="group" aria-label="Sada algoritmů">
+              <button id="pll" aria-pressed="true" aria-controls="cases">
+                PLL
+                <span id="pllTotal" class="total" role="img"
+                  ><span id="pllLearnedCount"></span>/<span
+                    id="pllRemainingCount"
+                  ></span
+                ></span>
+              </button>
+              <button id="oll" aria-pressed="false" aria-controls="cases">
                 OLL
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="10" width="14" height="11" rx="2" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
+                <span id="ollTotal" class="total" role="img"
+                  ><span id="ollLearnedCount"></span>/<span
+                    id="ollRemainingCount"
+                  ></span
+                ></span>
               </button>
               <button
                 disabled
@@ -162,9 +138,19 @@
                 </svg>
               </button>
             </div>
-            <small id="practiceHint" hidden
-              >Vyber algoritmy a potvrď vlajkou.</small
-            >
+            <div class="mobile-case">
+              <label class="picker">
+                <canvas id="pickedPreview" aria-hidden="true"></canvas>
+                <select id="pick" aria-label="Vybrat algoritmus"></select>
+                <svg aria-hidden="true"><use href="#dropdown" /></svg>
+              </label>
+              <input
+                id="learned"
+                class="learned"
+                type="checkbox"
+                aria-label="Umím vybraný algoritmus"
+              />
+            </div>
             <div id="cases"></div>
             <small id="saveWarning" role="status" hidden
               >V tomto prohlížeči se označení nemusí uložit.</small
@@ -176,9 +162,21 @@
               <div class="stage-heading">
                 <div>
                   <h2 id="name"></h2>
+                  <span id="family"></span>
                   <span id="count"></span>
                 </div>
                 <div class="view-tools">
+                  <button
+                    id="edit"
+                    aria-label="Vlastní algoritmus"
+                    title="Vlastní algoritmus"
+                    aria-haspopup="dialog"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Vlastní<span> algoritmus</span></span>
+                  </button>
                   <button
                     id="dual"
                     class="icon"
@@ -255,6 +253,10 @@
           </article>
 
           <div class="training-tools">
+            <small id="practiceHint" class="panel" hidden
+              >Vyber algoritmy a potvrď vlajkou.</small
+            >
+
             <div class="pair panel">
               <label class="toggle"
                 ><input id="pair" type="checkbox" />Zvýraznit F2L pár</label

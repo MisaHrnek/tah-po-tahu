@@ -1,3 +1,5 @@
+import oll from "../research/oll.json" with { type: "json" };
+
 // The complete sequences include any final U adjustment. The inverse sets
 // the learning position for the preview and the player alike.
 export const pll = Object.freeze({
@@ -24,7 +26,7 @@ export const pll = Object.freeze({
   Gd: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
 });
 // IDs are independent of labels. Never add user input to the built-in sets.
-export const sets = [{ id: "pll", label: "PLL", cases: pll }];
+export const sets = [{ id: "pll", label: "PLL", cases: pll }, oll];
 export function createCatalog(groups = sets) {
   const entries = new Map();
   for (const group of groups) {
@@ -35,7 +37,11 @@ export function createCatalog(groups = sets) {
         id,
         group: group.id,
         name,
-        label: group.id === "pll" ? name + " perm" : name,
+        label:
+          group.id === "pll"
+            ? name + " perm"
+            : (group.label ? group.label + " " : "") + name,
+        family: group.details?.[name]?.family,
         algorithm,
       });
     }

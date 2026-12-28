@@ -24,7 +24,9 @@ function setup() {
       removeAttribute(k) {
         delete this[k];
       },
-      add() {},
+      add(option) {
+        this.children.push(option);
+      },
       append(...items) {
         this.children.push(...items);
       },
@@ -80,7 +82,12 @@ function setup() {
     window: Object.assign(new EventTarget(), { scrollTo() {} }),
     location: { hash: "#algoritmy" },
     devicePixelRatio: 2,
-    Option: class {},
+    Option: class {
+      constructor(text, value) {
+        this.textContent = text;
+        this.value = value;
+      }
+    },
     ResizeObserver: class {
       observe() {}
       disconnect() {}
@@ -137,8 +144,8 @@ test("Navigace a přehrávač", async (t) => {
 
   await t.test("Počítadlo PLL sleduje jen fajfky, včetně uložených", () => {
     function checkCounts(learned, remaining) {
-      assert.equal(nodes.learnedCount.textContent, String(learned));
-      assert.equal(nodes.remainingCount.textContent, String(remaining));
+      assert.equal(nodes.pllLearnedCount.textContent, String(learned));
+      assert.equal(nodes.pllRemainingCount.textContent, String(remaining));
     }
     const [z, checkbox] = nodes.cases.children[3].children;
     checkCounts(2, 19);
@@ -259,9 +266,57 @@ test("Navigace a přehrávač", async (t) => {
   });
 
   await t.test(
-    "Všech 21 PLL má správný zápis a lze vybrat kterýkoliv tah",
+    "OLL má vlastní náhledy, ukládání a počítadlo nezávislé na PLL",
+    () => {
+      const current = nodes.pick.value;
+      nodes.play.click();
+      nodes.oll.click();
+      assert.equal(running(), false);
+      assert.equal(nodes.oll["aria-pressed"], "true");
+      assert.equal(nodes.pll["aria-pressed"], "false");
+      assert.equal(nodes.cases.children.length, 57);
+      assert.equal(nodes.pick.children.length, 57);
+      assert.equal(nodes.pick.value, "oll/1");
+      assert.equal(nodes.ollRemainingCount.textContent, "57");
+      const [button, learned] = nodes.cases.children[26].children;
+      assert.equal(button.dataset.id, "oll/27");
+      assert.equal(button.children.length, 1);
+      button.click();
+      assert.equal(nodes.name.textContent, "OLL 27");
+      assert.equal(nodes.family.textContent, "Kříž");
+      nodes.practice.click();
+      button.click();
+      assert.equal(learned.checked, false);
+      assert.equal(localStorage.getItem("tpt.practice.v1.oll/27"), "1");
+      assert.equal(nodes.ollLearnedCount.textContent, "0");
+      nodes.practice.click();
+      nodes.learned.checked = true;
+      nodes.learned.onchange();
+      assert.equal(localStorage.getItem("tpt.learned.v1.oll/27"), "1");
+      assert.equal(nodes.ollLearnedCount.textContent, "1");
+      assert.equal(nodes.ollRemainingCount.textContent, "56");
+      assert.equal(nodes.pllLearnedCount.textContent, "2");
+      nodes.practice.click();
+      nodes.pll.click();
+      assert.equal(nodes.practice["aria-pressed"], "false");
+      assert.equal(nodes.cases.children.length, 21);
+      assert.equal(nodes.pick.value, current);
+      nodes.oll.click();
+      assert.equal(nodes.pick.value, "oll/27");
+      assert.equal(nodes.pick.dataset.practice, "true");
+      assert.equal(nodes.learned.checked, true);
+      nodes.pll.click();
+    },
+  );
+
+  await t.test(
+    "Všech 21 PLL a 57 OLL má správný zápis a lze vybrat kterýkoliv tah",
     () => {
       for (const item of createCatalog().values()) {
+        nodes[item.group].click();
+        assert.ok(
+          nodes.pick.children.some((option) => option.value === item.id),
+        );
         nodes.pick.onchange({ target: { value: item.id } });
         assert.equal(nodes.name.textContent, item.label);
         const buttons = nodes.moves.children;
@@ -275,6 +330,7 @@ test("Navigace a přehrávač", async (t) => {
           assert.equal(nodes.bar.value, i);
         }
       }
+      nodes.pll.click();
     },
   );
 
@@ -349,14 +405,22 @@ test("Navigace a přehrávač", async (t) => {
     nodes.pick.onchange({ target: { value: "custom" } });
     nodes.learned.checked = true;
     nodes.learned.onchange();
-    assert.equal(nodes.learnedCount.textContent, "2");
-    assert.equal(nodes.remainingCount.textContent, "19");
+    assert.equal(nodes.pllLearnedCount.textContent, "2");
+    assert.equal(nodes.pllRemainingCount.textContent, "19");
     nodes.practice.click();
     nodes.cases.children.at(-1).children[0].click();
     nodes.practice.click();
     assert.equal(nodes.pick.dataset.practice, "true");
     assert.equal(localStorage.getItem("tpt.practice.v1.custom"), null);
     assert.equal(localStorage.getItem("tpt.learned.v1.custom"), null);
+    nodes.oll.click();
+    assert.equal(nodes.cases.children.length, 58);
+    assert.equal(nodes.ollLearnedCount.textContent, "1");
+    assert.equal(nodes.ollRemainingCount.textContent, "56");
+    nodes.cases.children.at(-1).children[0].click();
+    assert.equal(nodes.pick.value, "custom");
+    nodes.pll.click();
+    nodes.cases.children.at(-1).children[0].click();
     nodes.edit.click();
     nodes.notation.value = "U R";
     nodes.load.click();
