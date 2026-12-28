@@ -8,7 +8,7 @@ globalThis.devicePixelRatio = 1;
 globalThis.document = { getElementById: () => ({ checked: false }) };
 
 // Record projected sticker centers and colors without a browser canvas.
-function views(yaw, pitch, pos, split, scales = []) {
+function views(yaw, pitch, pos, split, scales = [], dual = true) {
   const cv = { clientWidth: 800, clientHeight: 400 };
   const ts = ["R"];
   const colors = new Set(palette.flat());
@@ -35,10 +35,16 @@ function views(yaw, pitch, pos, split, scales = []) {
     stroke() {},
     restore() {},
   };
-  paint({ cv, ctx, ts, states: frames(ts), pos, yaw, pitch, split });
-  assert.equal(result.length, 2);
+  paint({ cv, ctx, ts, states: frames(ts), pos, yaw, pitch, split, dual });
+  assert.equal(result.length, dual ? 2 : 1);
   return result.map((stickers) => stickers.sort());
 }
+
+test("Jediný pohled zachová zvětšenou stranu i rozpracovaný tah", () => {
+  const [left, right] = views(-0.62, 0.54, 0.5);
+  assert.deepEqual(views(-0.62, 0.54, 0.5, 0.6, [], false), [left]);
+  assert.deepEqual(views(-0.62, 0.54, 0.5, 0.4, [], false), [right]);
+});
 
 test("Zvětšení se přesune zleva doprava bez změny orientace a tahu", () => {
   const initial = [],

@@ -167,7 +167,17 @@
       }
     }
   }
-  function paint({ cv: cv2, ctx: ctx2, ts: ts2, states: states2, pos: pos2, yaw: yaw2, pitch: pitch2, split: split2 = 0.6 }) {
+  function paint({
+    cv: cv2,
+    ctx: ctx2,
+    ts: ts2,
+    states: states2,
+    pos: pos2,
+    yaw: yaw2,
+    pitch: pitch2,
+    split: split2 = 0.6,
+    dual: dual2 = true
+  }) {
     const slot = $("pair").checked ? $("slot").value : null;
     const w = cv2.clientWidth, h = cv2.clientHeight, r = Math.min(devicePixelRatio, 2);
     if (!w || !h) return;
@@ -179,14 +189,18 @@
     ctx2.clearRect(0, 0, w, h);
     const i = Math.floor(pos2), f = pos2 - i, phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
     const state = f ? move(states2[i], ts2[i], phase) : states2[i];
-    const base = Math.min(w / 2 * 0.178, h / (1.2 * 5.5)) * r;
-    function drawAt(x, angle, share) {
-      const scale = base * 2 * share;
+    function drawAt(x, angle, scale) {
       ctx2.setTransform(scale, 0, 0, -scale, x * r, h * r / 2);
       paintView(ctx2, state, angle, pitch2, slot);
     }
-    drawAt(w * split2 / 2, yaw2, split2);
-    drawAt(w * (1 + split2) / 2, yaw2 + Math.PI, 1 - split2);
+    if (!dual2) {
+      const angle = split2 < 0.5 ? yaw2 + Math.PI : yaw2;
+      drawAt(w / 2, angle, Math.min(w * 0.178, h / 5.5) * r);
+      return;
+    }
+    const base = Math.min(w * 0.178, h / (0.6 * 5.5)) * r;
+    drawAt(w * split2 / 2, yaw2, base * split2);
+    drawAt(w * (1 + split2) / 2, yaw2 + Math.PI, base * (1 - split2));
   }
   function paintView(ctx2, state, yaw2, pitch2, slot) {
     const faces = [];
@@ -313,7 +327,7 @@
   $("practice").onclick = () => selectCases(!selecting);
   $("learned").onchange = () => setLearned(activeId, $("learned").checked);
   function draw() {
-    paint({ cv, ctx, ts, states, pos, yaw, pitch, split });
+    paint({ cv, ctx, ts, states, pos, yaw, pitch, split, dual });
   }
   var ts;
   var states;
@@ -322,6 +336,7 @@
   var last = 0;
   var repeat = false;
   var wait = 0;
+  var dual = true;
   var split;
   var yaw;
   var pitch;
@@ -441,6 +456,16 @@
   }
   $("pick").onchange = (e) => choose(e.target.value);
   $("bar").oninput = (e) => seek(+e.target.value);
+  $("dual").onclick = () => {
+    dual = !dual;
+    $("dual").setAttribute("aria-pressed", dual);
+    $("dual").title = dual ? "Vypnout dvojit\xFD pohled" : "Zapnout dvojit\xFD pohled";
+    cv.setAttribute(
+      "aria-label",
+      dual ? "Dva oto\u010Dn\xE9 pohledy na stejnou kostku z protilehl\xFDch stran" : "Oto\u010Dn\xE1 3D kostka"
+    );
+    draw();
+  };
   $("home").onclick = () => {
     resetView();
     update();
@@ -499,9 +524,11 @@
   }
   cv.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
-    const { left, width } = cv.getBoundingClientRect();
-    split = e.clientX < left + width * split ? 0.6 : 0.4;
-    draw();
+    if (dual) {
+      const { left, width } = cv.getBoundingClientRect();
+      split = e.clientX < left + width * split ? 0.6 : 0.4;
+      draw();
+    }
     drag = [e.clientX, e.clientY];
     cv.setPointerCapture(e.pointerId);
   };

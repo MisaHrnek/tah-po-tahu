@@ -291,13 +291,22 @@ h2 {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-#home {
+.stage-heading .view-tools {
+  align-items: center;
+  gap: 6px;
+}
+.view-tools button {
   pointer-events: auto;
   border: 1px solid #383b42;
   background: #22252a;
 }
-#home:hover {
+.view-tools button:hover {
   background: #33373e;
+}
+#dual[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: #50643d;
 }
 .viewport {
   position: relative;
@@ -792,9 +801,9 @@ label svg {
   .stage-heading {
     inset: 6px 7px auto 14px;
   }
-  #home {
+  .view-tools button {
     background: none;
-    border: none;
+    border-color: transparent;
   }
   .viewport {
     height: clamp(206px, 33svh, 315px);

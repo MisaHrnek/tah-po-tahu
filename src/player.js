@@ -94,7 +94,7 @@ $("practice").onclick = () => selectCases(!selecting);
 $("learned").onchange = () => setLearned(activeId, $("learned").checked);
 
 function draw() {
-  paint({ cv, ctx, ts, states, pos, yaw, pitch, split });
+  paint({ cv, ctx, ts, states, pos, yaw, pitch, split, dual });
 }
 let ts,
   states,
@@ -103,6 +103,7 @@ let ts,
   last = 0,
   repeat = false,
   wait = 0,
+  dual = true,
   split,
   yaw,
   pitch,
@@ -234,6 +235,18 @@ function add(item) {
 }
 $("pick").onchange = (e) => choose(e.target.value);
 $("bar").oninput = (e) => seek(+e.target.value);
+$("dual").onclick = () => {
+  dual = !dual;
+  $("dual").setAttribute("aria-pressed", dual);
+  $("dual").title = dual ? "Vypnout dvojitý pohled" : "Zapnout dvojitý pohled";
+  cv.setAttribute(
+    "aria-label",
+    dual
+      ? "Dva otočné pohledy na stejnou kostku z protilehlých stran"
+      : "Otočná 3D kostka",
+  );
+  draw();
+};
 $("home").onclick = () => {
   resetView();
   update();
@@ -293,9 +306,11 @@ function tick(now) {
 }
 cv.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return;
-  const { left, width } = cv.getBoundingClientRect();
-  split = e.clientX < left + width * split ? 0.6 : 0.4;
-  draw();
+  if (dual) {
+    const { left, width } = cv.getBoundingClientRect();
+    split = e.clientX < left + width * split ? 0.6 : 0.4;
+    draw();
+  }
   drag = [e.clientX, e.clientY];
   cv.setPointerCapture(e.pointerId);
 };

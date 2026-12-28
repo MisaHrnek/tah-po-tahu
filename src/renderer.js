@@ -28,7 +28,17 @@ export function paintPreview(canvas, state) {
   }
 }
 
-export function paint({ cv, ctx, ts, states, pos, yaw, pitch, split = 0.6 }) {
+export function paint({
+  cv,
+  ctx,
+  ts,
+  states,
+  pos,
+  yaw,
+  pitch,
+  split = 0.6,
+  dual = true,
+}) {
   const slot = $("pair").checked ? $("slot").value : null;
   const w = cv.clientWidth,
     h = cv.clientHeight,
@@ -45,16 +55,19 @@ export function paint({ cv, ctx, ts, states, pos, yaw, pitch, split = 0.6 }) {
     phase = 0.5 - 0.5 * Math.cos(Math.PI * f);
   const state = f ? move(states[i], ts[i], phase) : states[i];
 
-  // A 60/40 split gives 120% and 80% of the equal-size view.
-  // Fit both to the same height limit so even a tilted corner stays visible.
-  const base = Math.min((w / 2) * 0.178, h / (1.2 * 5.5)) * r;
-  function drawAt(x, angle, share) {
-    const scale = base * 2 * share;
+  function drawAt(x, angle, scale) {
     ctx.setTransform(scale, 0, 0, -scale, x * r, (h * r) / 2);
     paintView(ctx, state, angle, pitch, slot);
   }
-  drawAt((w * split) / 2, yaw, split);
-  drawAt((w * (1 + split)) / 2, yaw + Math.PI, 1 - split);
+  if (!dual) {
+    const angle = split < 0.5 ? yaw + Math.PI : yaw;
+    drawAt(w / 2, angle, Math.min(w * 0.178, h / 5.5) * r);
+    return;
+  }
+  // Apply the same height limit to both views to preserve the 60/40 ratio.
+  const base = Math.min(w * 0.178, h / (0.6 * 5.5)) * r;
+  drawAt((w * split) / 2, yaw, base * split);
+  drawAt((w * (1 + split)) / 2, yaw + Math.PI, base * (1 - split));
 }
 
 function paintView(ctx, state, yaw, pitch, slot) {
