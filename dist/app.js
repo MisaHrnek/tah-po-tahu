@@ -101,6 +101,9 @@
       ring: "Po\u010D\xE1te\u010Dn\xED poloha \u017Elut\xFDch samolepek podle frames(parse(algorithm))[0]. Pohled shora se zelenou dole. Od lev\xE9ho zadn\xEDho rohu po sm\u011Bru hodinov\xFDch ru\u010Di\u010Dek UBL, UB, UBR, UR, UFR, UF, UFL, UL. Znak je st\u011Bna, kam m\xED\u0159\xED \u017Elut\xE1 samolepka. St\u0159ed je U.",
       goal: "Po algoritmu ring = UUUUUUUU a F2L st\xE1le slo\u017Een\xE9. Permutace posledn\xED vrstvy je libovoln\xE1. P\u0159i zm\u011Bn\u011B dr\u017Een\xED oto\u010D pozice i sm\u011Bry samolepek.",
       cuts: "Voliteln\xE9 p\u0159ed\u011Bly po uveden\xE9m po\u010Dtu tah\u016F od za\u010D\xE1tku. P\u016Flot\xE1\u010Dka se po\u010D\xEDt\xE1 jednou. Pole order je doporu\u010Den\xE9 po\u0159ad\xED u\u010Den\xED od 1 do 57.",
+      difficulty: "Odhad obt\xED\u017Enosti zapamatov\xE1n\xED konkr\xE9tn\xED sekvence v cases p\u0159i postupu podle order. P\u0159edpokl\xE1d\xE1 znalost b\u011B\u017En\xFDch kr\xE1tk\xFDch blok\u016F CFOP a d\u0159\xEDv\u011Bj\u0161\xEDch polo\u017Eek. Zohled\u0148uje opakov\xE1n\xED, podobnost s PLL, po\u010Det nov\xFDch blok\u016F a riziko z\xE1m\u011Bny. Nehodnot\xED rozpozn\xE1n\xED, rychlost ani \u010Detnost v\xFDskytu. \u010C\xEDsla jsou vlastn\xED odhad, ne m\u011B\u0159en\xED \u010Dasu u\u010Den\xED. Pole difficultyReason vysv\u011Btluje hodnocen\xED.",
+      difficultyScale: { "1": "Velmi snadn\xE1 \u2013 z\xE1kladn\xED vzor nebo zn\xE1m\xE9 bloky t\xE9m\u011B\u0159 beze zm\u011Bny.", "2": "Snadn\xE1 \u2013 mal\xE1 obm\u011Bna, opakov\xE1n\xED nebo jednoduch\xE1 inverze.", "3": "St\u0159edn\xED \u2013 v\xEDce \xFAprav, zrcadlen\xED nebo snadn\xE1 z\xE1m\u011Bna podobn\xFDch variant.", "4": "T\u011B\u017Ek\xE1 \u2013 n\u011Bkolik v\xFDjimek nebo neobvykl\xFDch spoj\u016F mezi bloky.", "5": "Velmi t\u011B\u017Ek\xE1 \u2013 v\xEDce v\xFDjimek sou\u010Dasn\u011B a podobnost s jin\xFDmi postupy sv\xE1d\xED k chyb\u011B." },
+      difficultySources: ["https://jperm.net/3x3/cfop/ll", "https://cubefreak.net/speed/cfop/oll.php", "https://www.cubeskills.com/uploads/pdf/tutorials/oll-algorithms.pdf", "https://cubingapp.com/algorithms/OLL"],
       selection: "P\u0159ednost maj\xED b\u011B\u017En\xE9 rychl\xE9 sekvence bez rotac\xED, n\xE1vaznost na m\xEDstn\xED PLL a snadn\xE9 zapamatov\xE1n\xED. Po\u0159ad\xED i \u010Dlen\u011Bn\xED jsou doporu\u010Den\xED.",
       sources: "K\xF3dy v refs ozna\u010Duj\xED shodu tah\u016F po sjednocen\xED z\xE1pisu, sm\u011Bru p\u016Flot\xE1\u010Dek a vynech\xE1n\xED \xFAvodn\xEDho U nebo y pro nastaven\xED dr\u017Een\xED. R ozna\u010Duje v\xFDskyt v rekonstrukc\xEDch, nikoli po\u0159ad\xED popularity."
     },
@@ -171,63 +174,63 @@
       "57": "R U R' U' M' U R U' r'"
     },
     details: {
-      "1": { family: "Te\u010Dka", order: 53, ring: "LBRRRFLL", cuts: [2, 6], refs: "AGKRS" },
-      "2": { family: "Te\u010Dka", order: 50, ring: "LBBRFFLL", cuts: [6], refs: "GKS", hint: "45 a potom tot\xE9\u017E se \u0161irok\xFDmi f." },
-      "3": { family: "Te\u010Dka", order: 51, ring: "BBRRUFLL", cuts: [6, 7], refs: "AGKRS", hint: "\u0160irok\xE1 45, pak U' a b\u011B\u017En\xE1 45." },
-      "4": { family: "Te\u010Dka", order: 52, ring: "LBURRFFL", cuts: [6, 7], refs: "AGKRS", hint: "Jako 3, mezi bloky zm\u011B\u0148 U' na U." },
-      "5": { family: "\u010Ctverec", order: 21, ring: "BBRUUULL", cuts: [3], refs: "AGKRS" },
-      "6": { family: "\u010Ctverec", order: 20, ring: "LUUURFFL", cuts: [3], refs: "AGKRS" },
-      "7": { family: "Mal\xFD blesk", order: 18, ring: "BURRFFUU", cuts: [4], refs: "AGKRS", hint: "Sune se \u0161irok\xFDm prvn\xEDm a posledn\xEDm tahem." },
-      "8": { family: "Mal\xFD blesk", order: 19, ring: "UBBRRUFU", cuts: [4], refs: "AGKRS", hint: "Anti-Sune se \u0161irok\xFDm prvn\xEDm a posledn\xEDm tahem." },
-      "9": { family: "Ryba", order: 36, ring: "LUBRUFFU", cuts: [4, 6], refs: "AGKRS" },
-      "10": { family: "Ryba", order: 37, ring: "BBURFULU", cuts: [4, 8], refs: "AGKRS" },
-      "11": { family: "Mal\xFD blesk", order: 45, ring: "BBRUFUUL", cuts: [5, 8], refs: "AGKRS" },
-      "12": { family: "Mal\xFD blesk", order: 46, ring: "UUBURFFL", cuts: [1, 8], refs: "GKS", hint: "M' + 26 + U' M" },
-      "13": { family: "Tah kon\u011B", order: 39, ring: "BBRUFFUU", cuts: [2, 6], refs: "ARS" },
-      "14": { family: "Tah kon\u011B", order: 41, ring: "LBBUUFFU", cuts: [3, 7], refs: "AGKRS" },
-      "15": { family: "Tah kon\u011B", order: 23, ring: "BBRUUFLU", cuts: [3, 7], refs: "GKRS" },
-      "16": { family: "Tah kon\u011B", order: 22, ring: "LBUURFFU", cuts: [3, 7], refs: "AGKRS", hint: "Uprost\u0159ed je sexy move." },
-      "17": { family: "Te\u010Dka", order: 54, ring: "UBBRUFLL", cuts: [4, 8], refs: "AGKRS" },
-      "18": { family: "Te\u010Dka", order: 55, ring: "LBURUFLL", cuts: [2, 6, 8], refs: "AGKRS", hint: "Prvn\xEDch sedm tah\u016F je stejn\xFDch jako u 1." },
-      "19": { family: "Te\u010Dka", order: 56, ring: "UBURRFLL", cuts: [2, 6, 7], refs: "GKS", hint: "Mezi M U a M' je sexy move, na konci sledgehammer." },
-      "20": { family: "Te\u010Dka", order: 57, ring: "UBURUFUL", cuts: [4, 5, 9], refs: "AKRS" },
-      "21": { family: "K\u0159\xED\u017E", order: 13, ring: "LURURULU", cuts: [4, 8], refs: "AKRS", hint: "Dvakr\xE1t Sune se zkr\xE1cen\xEDm na spoji." },
-      "22": { family: "K\u0159\xED\u017E", order: 14, ring: "LUBUFULU", cuts: [2, 7], refs: "AGKRS" },
-      "23": { family: "K\u0159\xED\u017E", order: 15, ring: "UUUUFUFU", cuts: [4, 8], refs: "AGKRS" },
-      "24": { family: "K\u0159\xED\u017E", order: 11, ring: "BUUUUUFU", cuts: [4], refs: "AGKRS" },
-      "25": { family: "K\u0159\xED\u017E", order: 12, ring: "LUUUFUUU", cuts: [1, 5], refs: "AGKRS", hint: "Stejn\xE9 tahy jako 24, posledn\xED F' p\u0159esu\u0148 na za\u010D\xE1tek." },
-      "26": { family: "K\u0159\xED\u017E", order: 2, ring: "UUBURUFU", cuts: [4], refs: "KRS", hint: "Anti-Sune. Stejn\xFD za\u010D\xE1tek m\xE1 42." },
-      "27": { family: "K\u0159\xED\u017E", order: 1, ring: "BURUFUUU", cuts: [4], refs: "AGKRS", hint: "Sune" },
-      "28": { family: "Orientovan\xE9 rohy", order: 43, ring: "UUURUFUU", cuts: [4, 5], refs: "AGKS" },
-      "29": { family: "Nepravideln\xE9", order: 42, ring: "BUURUFFU", cuts: [4, 7, 10], refs: "KRS" },
-      "30": { family: "Nepravideln\xE9", order: 40, ring: "LURRUFUU", cuts: [2, 6, 10], refs: "AGKRS", hint: "Uvnit\u0159 dvakr\xE1t R U2 R' U'." },
-      "31": { family: "P", order: 34, ring: "BUUUUFFL", cuts: [3, 7], refs: "AGKRS" },
-      "32": { family: "P", order: 35, ring: "BBUUUUFL", cuts: [1, 5], refs: "AGKRS", hint: "Vych\xE1z\xED z 33. P\u0159idej S na za\u010D\xE1tek a posledn\xED F' roz\u0161i\u0159 na f'." },
-      "33": { family: "T", order: 4, ring: "BBUUUFFU", cuts: [4], refs: "AGKRS", hint: "Sexy move + sledgehammer. Z\xE1v\u011Br tv\xE9ho Y permu." },
-      "34": { family: "C", order: 33, ring: "LBRUUFUU", cuts: [4, 8], refs: "AGKRS" },
-      "35": { family: "Ryba", order: 38, ring: "UBRUUUFL", cuts: [2, 6], refs: "AGKRS" },
-      "36": { family: "W", order: 29, ring: "UUBUUFLL", cuts: [4, 8], refs: "RS", hint: "Lev\xE9 zrcadlo 38." },
-      "37": { family: "Ryba", order: 5, ring: "UURRUFFU", cuts: [5], refs: "AGKRS", hint: "Za\u010D\xE1tek tv\xE9ho Y permu. Po n\u011Bm v Y n\xE1sleduje 33." },
-      "38": { family: "W", order: 28, ring: "BUURRFUU", cuts: [4, 8], refs: "AGKRS" },
-      "39": { family: "Velk\xFD blesk", order: 31, ring: "BBUURFUU", cuts: [2, 6], refs: "AGKRS", hint: "Lev\xE9 zrcadlo 40." },
-      "40": { family: "Velk\xFD blesk", order: 30, ring: "UBBUUFLU", cuts: [2, 6], refs: "AGKRS" },
-      "41": { family: "Nepravideln\xE9", order: 16, ring: "BUBRUFUU", cuts: [7], refs: "AGKRS", hint: "27 + 45" },
-      "42": { family: "Nepravideln\xE9", order: 17, ring: "UBURFUFU", cuts: [7], refs: "AGKRS", hint: "26 + 45" },
-      "43": { family: "P", order: 7, ring: "UUURFFFU", cuts: [2], refs: "AKRS" },
-      "44": { family: "P", order: 6, ring: "UURRRFUU", cuts: [1, 5], refs: "AKRS", hint: "Oproti 45 uvnit\u0159 za\u010D\xEDn\xE1\u0161 U." },
-      "45": { family: "T", order: 3, ring: "LBUUUFLU", cuts: [1, 5], refs: "AGKRS", hint: "F + sexy move + F'" },
-      "46": { family: "C", order: 32, ring: "UURRRUUL", cuts: [2, 6], refs: "AGKRS", hint: "Uprost\u0159ed je sledgehammer." },
-      "47": { family: "L", order: 9, ring: "BURURFFL", cuts: [1, 5, 9], refs: "AGKRS", hint: "Lev\xE9 zrcadlo 48." },
-      "48": { family: "L", order: 8, ring: "LUBRFFLU", cuts: [1, 5, 9], refs: "AGKRS", hint: "Jako 45, vnit\u0159n\xED \u010Dtve\u0159ici ud\u011Blej dvakr\xE1t." },
-      "49": { family: "L", order: 26, ring: "LUBUFFLL", cuts: [2, 7], refs: "AGKRS" },
-      "50": { family: "L", order: 27, ring: "LBBUFULL", cuts: [2, 7], refs: "AGKRS" },
-      "51": { family: "I", order: 10, ring: "BBRURFFU", cuts: [1, 5, 9], refs: "AKRS", hint: "Jako 44, vnit\u0159n\xED \u010Dtve\u0159ici ud\u011Blej dvakr\xE1t." },
-      "52": { family: "I", order: 47, ring: "LUBRFULL", cuts: [5], refs: "ARS" },
-      "53": { family: "L", order: 25, ring: "LBRURULL", cuts: [4, 8], refs: "AGKRS" },
-      "54": { family: "L", order: 24, ring: "LURURFLL", cuts: [4, 8], refs: "AGKRS", hint: "Jako 21, krajn\xED tahy jsou \u0161irok\xE9." },
-      "55": { family: "I", order: 48, ring: "LURRRULL", cuts: [3, 7], refs: "AS" },
-      "56": { family: "I", order: 49, ring: "LBRURFLU", cuts: [6], refs: "RS", hint: "45 + 24" },
-      "57": { family: "Orientovan\xE9 rohy", order: 44, ring: "UBUUUFUU", cuts: [4, 5], refs: "AGKRS" }
+      "1": { family: "Te\u010Dka", order: 53, ring: "LBRRRFLL", cuts: [2, 6], refs: "AGKRS", difficulty: 3, difficultyReason: "Dva podobn\xE9 bloky s F odd\u011Bluje U2. Prvn\xED za\u010D\xEDn\xE1 R2, druh\xFD R'." },
+      "2": { family: "Te\u010Dka", order: 50, ring: "LBBRFFLL", cuts: [6], refs: "GKS", hint: "45 a potom tot\xE9\u017E se \u0161irok\xFDmi f.", difficulty: 2, difficultyReason: "Zn\xE1\u0161-li 45, opakuje\u0161 stejn\xFD postup. Jen ve druh\xE9 \u010D\xE1sti pou\u017Eije\u0161 f a f'." },
+      "3": { family: "Te\u010Dka", order: 51, ring: "BBRRUFLL", cuts: [6, 7], refs: "AGKRS", hint: "\u0160irok\xE1 45, pak U' a b\u011B\u017En\xE1 45.", difficulty: 3, difficultyReason: "Oproti 2 obr\xE1t\xED\u0161 po\u0159ad\xED blok\u016F a p\u0159id\xE1\u0161 U'. Pr\xE1v\u011B spojovac\xED tah odli\u0161uje 3 od 4." },
+      "4": { family: "Te\u010Dka", order: 52, ring: "LBURRFFL", cuts: [6, 7], refs: "AGKRS", hint: "Jako 3, mezi bloky zm\u011B\u0148 U' na U.", difficulty: 3, difficultyReason: "Oba bloky zn\xE1\u0161 ze 3. P\u0159i vybavov\xE1n\xED se snadno zam\u011Bn\xED spojovac\xED U za U'." },
+      "5": { family: "\u010Ctverec", order: 21, ring: "BBRUUULL", cuts: [3], refs: "AGKRS", difficulty: 2, difficultyReason: "Inverze 8. U2 p\u0159ijde hned po \xFAvodn\xEDm r', zat\xEDmco u 8 je a\u017E p\u0159ed koncem." },
+      "6": { family: "\u010Ctverec", order: 20, ring: "LUUURFFL", cuts: [3], refs: "AGKRS", difficulty: 2, difficultyReason: "Inverze 7. Mezi \u0161irok\xFDmi tahy jde nejd\u0159\xEDv U2 a pak dvakr\xE1t U'." },
+      "7": { family: "Mal\xFD blesk", order: 18, ring: "BURRFFUU", cuts: [4], refs: "AGKRS", hint: "Sune se \u0161irok\xFDm prvn\xEDm a posledn\xEDm tahem.", difficulty: 1, difficultyReason: "Z\xE1pis 27 se m\u011Bn\xED jen na obou konc\xEDch, kde m\xEDsto R a R' pou\u017Eije\u0161 r a r'." },
+      "8": { family: "Mal\xFD blesk", order: 19, ring: "UBBRRUFU", cuts: [4], refs: "AGKRS", hint: "Anti-Sune se \u0161irok\xFDm prvn\xEDm a posledn\xEDm tahem.", difficulty: 1, difficultyReason: "Stejn\xE1 \xFAprava jako u 7, tentokr\xE1t na z\xE1klad\u011B 26. Prost\u0159edn\xEDch p\u011Bt tah\u016F z\u016Fst\xE1v\xE1." },
+      "9": { family: "Ryba", order: 36, ring: "LUBRUFFU", cuts: [4, 6], refs: "AGKRS", difficulty: 4, difficultyReason: "Prvn\xEDch sedm tah\u016F zn\xE1\u0161 z T permu. Po R2 ale p\u0159ijde U m\xEDsto U' a jin\xFD konec." },
+      "10": { family: "Ryba", order: 37, ring: "BBURFULU", cuts: [4, 8], refs: "AGKRS", difficulty: 2, difficultyReason: "Do 27 vlo\u017E\xED\u0161 po \u010Dtvrt\xE9m tahu jedin\xFD zn\xE1m\xFD blok R' F R F'." },
+      "11": { family: "Mal\xFD blesk", order: 45, ring: "BBRUFUUL", cuts: [5, 8], refs: "AGKRS", difficulty: 4, difficultyReason: "Uprost\u0159ed je \u0161est posledn\xEDch tah\u016F 27. Neobvykl\xFD za\u010D\xE1tek r' R2 i konec U M' si mus\xED\u0161 spojit s t\xEDmto p\u0159\xEDpadem." },
+      "12": { family: "Mal\xFD blesk", order: 46, ring: "UUBURFFL", cuts: [1, 8], refs: "GKS", hint: "M' + 26 + U' M", difficulty: 2, difficultyReason: "Cel\xE1 26 z\u016Fst\xE1v\xE1 pohromad\u011B. Sta\u010D\xED si zapamatovat M' p\u0159ed n\xED a U' M po n\xED." },
+      "13": { family: "Tah kon\u011B", order: 39, ring: "BBRUFFUU", cuts: [2, 6], refs: "ARS", difficulty: 4, difficultyReason: "Podob\xE1 se 44, ale prvn\xED U po R je dvojit\xE9 a po R' n\xE1sleduje nav\xEDc U' R U R'. Snadno se plete s 30." },
+      "14": { family: "Tah kon\u011B", order: 41, ring: "LBBUUFFU", cuts: [3, 7], refs: "AGKRS", difficulty: 4, difficultyReason: "Po R' F R a U n\xE1sleduje R' F' R. U druh\xE9ho bloku se obrac\xED jen F a z\xE1v\u011Br F U' F' m\xE1 vlastn\xED sm\u011Br." },
+      "15": { family: "Tah kon\u011B", order: 23, ring: "BBRUUFLU", cuts: [3, 7], refs: "GKRS", difficulty: 3, difficultyReason: "U 16 obra\u0165 sm\u011Br ka\u017Ed\xE9ho tahu ve stejn\xE9m po\u0159ad\xED. Hl\xEDdej sousedn\xED r a R', kter\xE9 zab\xEDraj\xED r\u016Fzn\xFD po\u010Det vrstev." },
+      "16": { family: "Tah kon\u011B", order: 22, ring: "LBUURFFU", cuts: [3, 7], refs: "AGKRS", hint: "Uprost\u0159ed je sexy move.", difficulty: 2, difficultyReason: "Zn\xE1mou \u010Dtve\u0159ici R U R' U' obklopuj\xED dva t\xE9m\u011B\u0159 stejn\xE9 bloky. Uvnit\u0159 prvn\xEDho je U, ve druh\xE9m U'." },
+      "17": { family: "Te\u010Dka", order: 54, ring: "UBBRUFLL", cuts: [4, 8], refs: "AGKRS", difficulty: 3, difficultyReason: "Prvn\xEDch osm tah\u016F zn\xE1\u0161 z 10. M\xEDsto jeho z\xE1v\u011Bru p\u0159idej U2 a zopakuj R' F R F'." },
+      "18": { family: "Te\u010Dka", order: 55, ring: "LBURUFLL", cuts: [2, 6, 8], refs: "AGKRS", hint: "Prvn\xEDch sedm tah\u016F je stejn\xFDch jako u 1.", difficulty: 3, difficultyReason: "Spojuje prvn\xEDch sedm tah\u016F 1 s posledn\xEDmi p\u011Bti tahy 57. P\u0159echod je U2 M'." },
+      "19": { family: "Te\u010Dka", order: 56, ring: "UBURRFLL", cuts: [2, 6, 7], refs: "GKS", hint: "Mezi M U a M' je sexy move, na konci sledgehammer.", difficulty: 3, difficultyReason: "Obsahuje oba bloky 33. Nav\xEDc si pamatuje\u0161 M U p\u0159ed prvn\xEDm a M' mezi nimi." },
+      "20": { family: "Te\u010Dka", order: 57, ring: "UBURUFUL", cuts: [4, 5, 9], refs: "AKRS", difficulty: 4, difficultyReason: "P\u0159ipom\xEDn\xE1 28, ale uprost\u0159ed je M2 m\xEDsto M a na konci p\u0159ib\xFDv\xE1 U' M'. Ob\u011B zm\u011Bny se snadno p\u0159ehl\xE9dnou." },
+      "21": { family: "K\u0159\xED\u017E", order: 13, ring: "LURURULU", cuts: [4, 8], refs: "AKRS", hint: "Dvakr\xE1t Sune se zkr\xE1cen\xEDm na spoji.", difficulty: 3, difficultyReason: "Dv\u011B 27 se na spoji zkr\xE1t\xED. Po zkr\xE1cen\xED m\xE1 horn\xED vrstva rytmus U, U, U', U, U2." },
+      "22": { family: "K\u0159\xED\u017E", order: 14, ring: "LUBUFULU", cuts: [2, 7], refs: "AGKRS", difficulty: 2, difficultyReason: "Z\xE1pis je soum\u011Brn\xFD. Mezi dv\u011Bma U2 se pravideln\u011B st\u0159\xEDdaj\xED t\u0159i R2 a dv\u011B U'." },
+      "23": { family: "K\u0159\xED\u017E", order: 15, ring: "UUUUFUFU", cuts: [4, 8], refs: "AGKRS", difficulty: 3, difficultyReason: "D a D' obklopuj\xED R' U2 R. Dal\u0161\xED podobn\xE1 trojice u\u017E kon\u010D\xED opa\u010Dn\xFDm R'." },
+      "24": { family: "K\u0159\xED\u017E", order: 11, ring: "BUUUUUFU", cuts: [4], refs: "AGKRS", difficulty: 2, difficultyReason: "Vych\xE1z\xED z 33. Jen prvn\xED tah obou \u010Dtve\u0159ic se prov\xE1d\xED \u0161iroce, ostatn\xEDch \u0161est tah\u016F z\u016Fst\xE1v\xE1." },
+      "25": { family: "K\u0159\xED\u017E", order: 12, ring: "LUUUFUUU", cuts: [1, 5], refs: "AGKRS", hint: "Stejn\xE9 tahy jako 24, posledn\xED F' p\u0159esu\u0148 na za\u010D\xE1tek.", difficulty: 2, difficultyReason: "Sta\u010D\xED p\u0159esunout posledn\xED tah 24 na za\u010D\xE1tek. Pozor, tentokr\xE1t u\u017E na konci F' nen\xED." },
+      "26": { family: "K\u0159\xED\u017E", order: 2, ring: "UUBURUFU", cuts: [4], refs: "KRS", hint: "Anti-Sune. Stejn\xFD za\u010D\xE1tek m\xE1 42.", difficulty: 1, difficultyReason: "Proti 27 se obr\xE1t\xED sm\u011Br v\u0161ech \u010Dtvrttah\u016F. U2 z\u016Fst\xE1v\xE1 na stejn\xE9m m\xEDst\u011B." },
+      "27": { family: "K\u0159\xED\u017E", order: 1, ring: "BURUFUUU", cuts: [4], refs: "AGKRS", hint: "Sune", difficulty: 1, difficultyReason: "Z\xE1kladn\xED Sune m\xE1 jen dv\u011B st\u011Bny a jednoduch\xFD rytmus U, U, U2 mezi st\u0159\xEDdav\xFDmi R a R'." },
+      "28": { family: "Orientovan\xE9 rohy", order: 43, ring: "UUURUFUU", cuts: [4, 5], refs: "AGKS", difficulty: 3, difficultyReason: "Za\u010D\xEDn\xE1 jako 24. Po M n\xE1sleduje \u010Dtve\u0159ice U R U' R' zn\xE1m\xE1 ze 44." },
+      "29": { family: "Nepravideln\xE9", order: 42, ring: "BUURUFFU", cuts: [4, 7, 10], refs: "KRS", difficulty: 4, difficultyReason: "Za zn\xE1mou prvn\xED \u010Dtve\u0159ic\xED n\xE1sleduj\xED t\u0159i trojice. Pozor na R U' R' uprost\u0159ed a R U R' na konci." },
+      "30": { family: "Nepravideln\xE9", order: 40, ring: "LURRUFUU", cuts: [2, 6, 10], refs: "AGKRS", hint: "Uvnit\u0159 dvakr\xE1t R U2 R' U'.", difficulty: 2, difficultyReason: "Za F U se dvakr\xE1t beze zm\u011Bny opakuje R U2 R' U'. Pak u\u017E zb\xFDv\xE1 jen F'." },
+      "31": { family: "P", order: 34, ring: "BUUUUFFL", cuts: [3, 7], refs: "AGKRS", difficulty: 2, difficultyReason: "Celou 44 obal\xED\u0161 zleva R' U' a zprava R. Je to tak\xE9 inverze 40." },
+      "32": { family: "P", order: 35, ring: "BBUUUUFL", cuts: [1, 5], refs: "AGKRS", hint: "Vych\xE1z\xED z 33. P\u0159idej S na za\u010D\xE1tek a posledn\xED F' roz\u0161i\u0159 na f'.", difficulty: 3, difficultyReason: "J\xE1dro u\u017E zn\xE1\u0161 z 33. Mus\xED\u0161 si ale spojit dv\u011B v\xFDjimky, \xFAvodn\xED S a \u0161irok\xE9 z\xE1v\u011Bre\u010Dn\xE9 f'." },
+      "33": { family: "T", order: 4, ring: "BBUUUFFU", cuts: [4], refs: "AGKRS", hint: "Sexy move + sledgehammer. Z\xE1v\u011Br tv\xE9ho Y permu.", difficulty: 1, difficultyReason: "Dv\u011B zn\xE1m\xE9 \u010Dtve\u0159ice za sebou tvo\u0159\xED p\u0159esn\u011B druhou \u010D\xE1st Y permu v aplikaci." },
+      "34": { family: "C", order: 33, ring: "LBRUUFUU", cuts: [4, 8], refs: "AGKRS", difficulty: 5, difficultyReason: "Za\u010D\xE1tek p\u0159ipom\xEDn\xE1 33, ale m\xEDsto R' p\u0159ijde R2. Druh\xE1 \u010Dtve\u0159ice kon\u010D\xED U m\xEDsto F' a zb\xFDv\xE1 je\u0161t\u011B R U' F'." },
+      "35": { family: "Ryba", order: 38, ring: "UBRUUUFL", cuts: [2, 6], refs: "AGKRS", difficulty: 3, difficultyReason: "Ob\u011B \u010D\xE1sti za\u010D\xEDnaj\xED R U2. Poprv\xE9 pak n\xE1sleduje R2 F R F', podruh\xE9 u\u017E jen R'." },
+      "36": { family: "W", order: 29, ring: "UUBUUFLL", cuts: [4, 8], refs: "RS", hint: "Lev\xE9 zrcadlo 38.", difficulty: 3, difficultyReason: "Zrcadlo 38 na lev\xE9 stran\u011B. P\u0159i p\u0159evodu se krom\u011B R na L obracej\xED i sm\u011Bry U a F." },
+      "37": { family: "Ryba", order: 5, ring: "UURRUFFU", cuts: [5], refs: "AGKRS", hint: "Za\u010D\xE1tek tv\xE9ho Y permu. Po n\u011Bm v Y n\xE1sleduje 33.", difficulty: 2, difficultyReason: "Jde o prvn\xEDch dev\u011Bt tah\u016F Y permu v aplikaci. Nov\xE9 je hlavn\u011B m\xEDsto, kde se m\xE1\u0161 zastavit." },
+      "38": { family: "W", order: 28, ring: "BUURRFUU", cuts: [4, 8], refs: "AGKRS", difficulty: 3, difficultyReason: "Za prvn\xEDmi \u010Dty\u0159mi tahy 27 n\xE1sleduje podobn\xE1 \u010Dtve\u0159ice s ob\u011Bma U obr\xE1cen\u011B. Konec zn\xE1\u0161 z 33." },
+      "39": { family: "Velk\xFD blesk", order: 31, ring: "BBUURFUU", cuts: [2, 6], refs: "AGKRS", hint: "Lev\xE9 zrcadlo 40.", difficulty: 3, difficultyReason: "Zrcadlo 40. Uprost\u0159ed je \u0161est tah\u016F s levou stranou a po nich je\u0161t\u011B U' L'." },
+      "40": { family: "Velk\xFD blesk", order: 30, ring: "UBBUUFLU", cuts: [2, 6], refs: "AGKRS", difficulty: 2, difficultyReason: "Mezi po\u010D\xE1te\u010Dn\xEDm R' a z\xE1v\u011Bre\u010Dn\xFDm U R je cel\xE1 45." },
+      "41": { family: "Nepravideln\xE9", order: 16, ring: "BUBRUFUU", cuts: [7], refs: "AGKRS", hint: "27 + 45", difficulty: 1, difficultyReason: "Dva cel\xE9 zn\xE1m\xE9 algoritmy 27 a 45 navazuj\xED bez zm\u011Bny jedin\xE9ho tahu." },
+      "42": { family: "Nepravideln\xE9", order: 17, ring: "UBURFUFU", cuts: [7], refs: "AGKRS", hint: "26 + 45", difficulty: 1, difficultyReason: "Stejn\xFD konec jako u 41. Za\u010D\xEDn\xE1\u0161 ale 26 a pak plynule pokra\u010Duje\u0161 45." },
+      "43": { family: "P", order: 7, ring: "UUURFFFU", cuts: [2], refs: "AKRS", difficulty: 2, difficultyReason: "Pouze \u0161est tah\u016F. Za R' n\xE1sleduje U' F' U F a z\xE1v\u011Bre\u010Dn\xE9 R." },
+      "44": { family: "P", order: 6, ring: "UURRRFUU", cuts: [1, 5], refs: "AKRS", hint: "Oproti 45 uvnit\u0159 za\u010D\xEDn\xE1\u0161 U.", difficulty: 1, difficultyReason: "P\u0159esn\xE1 inverze 45. Mezi F a F' je zn\xE1m\xE1 \u010Dtve\u0159ice za\u010D\xEDnaj\xEDc\xED U." },
+      "45": { family: "T", order: 3, ring: "LBUUUFLU", cuts: [1, 5], refs: "AGKRS", hint: "F + sexy move + F'", difficulty: 1, difficultyReason: "Mezi F a F' sta\u010D\xED jedin\xE1 zn\xE1m\xE1 \u010Dtve\u0159ice R U R' U'." },
+      "46": { family: "C", order: 32, ring: "UURRRUUL", cuts: [2, 6], refs: "AGKRS", hint: "Uprost\u0159ed je sledgehammer.", difficulty: 2, difficultyReason: "Uprost\u0159ed je druh\xE1 \u010Dtve\u0159ice 33. Okraje R' U' a U R se vz\xE1jemn\u011B ru\u0161\xED, kdy\u017E st\u0159ed vynech\xE1\u0161." },
+      "47": { family: "L", order: 9, ring: "BURURFFL", cuts: [1, 5, 9], refs: "AGKRS", hint: "Lev\xE9 zrcadlo 48.", difficulty: 2, difficultyReason: "Zrcadlo 48. Sta\u010D\xED si vybavit levou \u010Dtve\u0159ici L' U' L U a dvakr\xE1t ji zopakovat mezi F' a F." },
+      "48": { family: "L", order: 8, ring: "LUBRFFLU", cuts: [1, 5, 9], refs: "AGKRS", hint: "Jako 45, vnit\u0159n\xED \u010Dtve\u0159ici ud\u011Blej dvakr\xE1t.", difficulty: 1, difficultyReason: "Oproti 45 jen zopakuje\u0161 stejnou vnit\u0159n\xED \u010Dtve\u0159ici. \u017D\xE1dn\xE9 nov\xE9 tahy mezi opakov\xE1n\xEDmi." },
+      "49": { family: "L", order: 26, ring: "LUBUFFLL", cuts: [2, 7], refs: "AGKRS", difficulty: 3, difficultyReason: "V\u0161echny prav\xE9 tahy jsou \u0161irok\xE9. Mezi krajn\xEDmi r se opakuje r2 a je t\u0159eba udr\u017Eet rytmus U', U, U, U'." },
+      "50": { family: "L", order: 27, ring: "LBBUFULL", cuts: [2, 7], refs: "AGKRS", difficulty: 2, difficultyReason: "Inverze 49. T\u0159i r2 z\u016Fst\xE1vaj\xED na m\xEDst\u011B a rytmus se obrac\xED na U, U', U', U." },
+      "51": { family: "I", order: 10, ring: "BBRURFFU", cuts: [1, 5, 9], refs: "AKRS", hint: "Jako 44, vnit\u0159n\xED \u010Dtve\u0159ici ud\u011Blej dvakr\xE1t.", difficulty: 1, difficultyReason: "Stejn\xE9 pravidlo jako u 48, tentokr\xE1t zdvoj\xED\u0161 prost\u0159edn\xED \u010Dtve\u0159ici 44." },
+      "52": { family: "I", order: 47, ring: "LUBRFULL", cuts: [5], refs: "ARS", difficulty: 4, difficultyReason: "P\u0159echod z R' F' U' F U' na R U R' U R m\u011Bn\xED pou\u017Eitou st\u011Bnu i sm\u011Br horn\xEDch tah\u016F. Chyb\xED p\u0159esn\xE9 opakov\xE1n\xED." },
+      "53": { family: "L", order: 25, ring: "LBRURULL", cuts: [4, 8], refs: "AGKRS", difficulty: 3, difficultyReason: "Stejn\xE9 po\u0159ad\xED vrstev jako u 54. Obrac\xED\u0161 sm\u011Bry v\u0161ech \u010Dtvrttah\u016F a nech\xE1v\xE1\u0161 U2 na m\xEDst\u011B." },
+      "54": { family: "L", order: 24, ring: "LURURFLL", cuts: [4, 8], refs: "AGKRS", hint: "Jako 21, krajn\xED tahy jsou \u0161irok\xE9.", difficulty: 2, difficultyReason: "Z 21 p\u0159evezme\u0161 v\u0161ech dev\u011Bt vnit\u0159n\xEDch tah\u016F. Jen oba krajn\xED tahy jsou \u0161irok\xE9." },
+      "55": { family: "I", order: 48, ring: "LURRRULL", cuts: [3, 7], refs: "AS", difficulty: 5, difficultyReason: "Za\u010D\xEDn\xE1 jako 22, ale po prvn\xEDm U' se vzor rozpadne. Je t\u0159eba vybavit si R U' R', potom U2 a a\u017E pak F R F'." },
+      "56": { family: "I", order: 49, ring: "LBRURFLU", cuts: [6], refs: "RS", hint: "45 + 24", difficulty: 1, difficultyReason: "V\u0161ech 14 tah\u016F pokryj\xED dv\u011B u\u017E zn\xE1m\xE9 sekvence. Nejd\u0159\xEDv 45 a bez \xFApravy hned 24." },
+      "57": { family: "Orientovan\xE9 rohy", order: 44, ring: "UBUUUFUU", cuts: [4, 5], refs: "AGKRS", difficulty: 3, difficultyReason: "Inverze 28. \u0160irok\xFD tah se p\u0159esouv\xE1 na konec a M uprost\u0159ed se m\u011Bn\xED na M'." }
     }
   };
 
@@ -262,12 +265,17 @@
       for (const [name, algorithm] of Object.entries(group.cases)) {
         const id = group.id + "/" + name;
         if (entries.has(id)) throw Error("Duplicate case " + id);
+        const details = group.details?.[name];
+        const difficulty = details?.difficulty;
         entries.set(id, {
           id,
           group: group.id,
           name,
           label: group.id === "pll" ? name + " perm" : (group.label ? group.label + " " : "") + name,
-          family: group.details?.[name]?.family,
+          family: details?.family,
+          difficulty,
+          difficultyReason: details?.difficultyReason,
+          difficultyLabel: group.guide?.difficultyScale?.[difficulty]?.split(" \u2013 ")[0],
           algorithm
         });
       }
@@ -398,6 +406,7 @@
   var cv = $("cube");
   var ctx = cv.getContext("2d");
   var dlg = $("editor");
+  var difficultyDialog = $("difficultyDialog");
   var input = $("notation");
   var catalog = createCatalog();
   var lastCase = /* @__PURE__ */ new Map([
@@ -432,12 +441,13 @@
   function refreshCase(id) {
     const { button, checkbox, option, practice } = caseControls.get(id);
     const item = catalog.get(id);
-    const label = item.family ? item.label + " \xB7 " + item.family : item.label;
+    const name = item.family ? item.label + " \xB7 " + item.family : item.label;
+    const label = item.difficulty ? name + " \xB7 Obt\xED\u017Enost " + item.difficulty + "/5" : name;
     button.setAttribute("aria-pressed", selecting ? practice : id === activeId);
     button.dataset.practice = String(practice);
     button.title = selecting ? (practice ? "Odebrat z procvi\u010Dov\xE1n\xED \xB7 " : "P\u0159idat k procvi\u010Den\xED \xB7 ") + label : label + (practice ? " \xB7 K procvi\u010Den\xED" : "");
     button.setAttribute("aria-label", button.title);
-    const optionLabel = (practice ? "\u2691 " : "") + label;
+    const optionLabel = (practice ? "\u2691 " : "") + name + (item.difficulty ? " \xB7 " + item.difficulty + "/5" : "");
     if (option.textContent !== optionLabel) option.textContent = optionLabel;
     if (id === activeId) {
       $("learned").checked = checkbox.checked;
@@ -581,6 +591,15 @@
     states = frames(ts);
     $("name").textContent = item.label;
     $("family").textContent = item.family ?? "";
+    const difficulty = $("difficulty");
+    difficulty.hidden = !item.difficulty;
+    if (item.difficulty) {
+      const score = item.difficulty + "/5";
+      difficulty.dataset.level = String(item.difficulty);
+      $("difficultyScore").textContent = score;
+      difficulty.title = "Obt\xED\u017Enost zapamatov\xE1n\xED " + score + " \xB7 Zobrazit vysv\u011Btlen\xED";
+      difficulty.setAttribute("aria-label", difficulty.title);
+    }
     $("pickedPreview").hidden = id === CUSTOM;
     if (id !== CUSTOM) paintPreview($("pickedPreview"), states[0], item.group);
     $("pick").value = id;
@@ -601,7 +620,12 @@
   function add(item) {
     const option = new Option(item.label, item.id);
     const b = document.createElement("button");
-    b.textContent = item.name;
+    if (item.difficulty) {
+      b.dataset.level = String(item.difficulty);
+      const number = document.createElement("span");
+      number.textContent = item.name;
+      b.append(number);
+    } else b.textContent = item.name;
     if (item.id !== CUSTOM) {
       const preview = document.createElement("canvas");
       preview.setAttribute("aria-hidden", "true");
@@ -724,6 +748,17 @@
     draw();
   };
   cv.onlostpointercapture = () => drag = null;
+  $("difficulty").onclick = () => {
+    const item = catalog.get(activeId);
+    if (!item.difficulty) return;
+    run(0);
+    $("difficultyTitle").textContent = item.label + " \xB7 " + item.family;
+    $("difficultyLabel").textContent = item.difficultyLabel + " \xB7 " + item.difficulty + "/5";
+    $("difficultyReason").textContent = item.difficultyReason;
+    difficultyDialog.dataset.level = String(item.difficulty);
+    difficultyDialog.showModal();
+  };
+  $("closeDifficulty").onclick = () => difficultyDialog.close();
   $("edit").onclick = () => {
     if (selecting) selectCases(false);
     run(0);
@@ -758,6 +793,7 @@
     dlg.close();
   };
   function onKey(e) {
+    if (difficultyDialog.open) return;
     if (selecting) {
       if (e.key === "Escape" && !$("menu").open && !dlg.open) {
         selectCases(false);
@@ -798,6 +834,7 @@
     run(0);
     drag = null;
     if (dlg.open) dlg.close();
+    if (difficultyDialog.open) difficultyDialog.close();
     canvasSize.disconnect();
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onVisibilityChange);

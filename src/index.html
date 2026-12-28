@@ -167,6 +167,19 @@
                 </div>
                 <div class="view-tools">
                   <button
+                    id="difficulty"
+                    aria-haspopup="dialog"
+                    aria-controls="difficultyDialog"
+                    hidden
+                  >
+                    <span>Obtížnost</span>
+                    <strong id="difficultyScore"></strong>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 11v5m0-9v.5" />
+                    </svg>
+                  </button>
+                  <button
                     id="edit"
                     aria-label="Vlastní algoritmus"
                     title="Vlastní algoritmus"
@@ -287,6 +300,35 @@
         </div>
       </section>
     </main>
+    <dialog
+      id="difficultyDialog"
+      closedby="any"
+      aria-labelledby="difficultyTitle"
+      aria-describedby="difficultyRating difficultyReason"
+    >
+      <div class="menu-heading">
+        <h2 id="difficultyTitle"></h2>
+        <button
+          id="closeDifficulty"
+          class="icon"
+          aria-label="Zavřít vysvětlení"
+          autofocus
+        >
+          <svg aria-hidden="true"><use href="#cross" /></svg>
+        </button>
+      </div>
+      <p id="difficultyRating">
+        Obtížnost zapamatování <strong id="difficultyLabel"></strong>
+      </p>
+      <div class="difficulty-scale" aria-hidden="true">
+        <span data-level="1">1</span>
+        <span data-level="2">2</span>
+        <span data-level="3">3</span>
+        <span data-level="4">4</span>
+        <span data-level="5">5</span>
+      </div>
+      <p id="difficultyReason"></p>
+    </dialog>
     <dialog id="editor" aria-labelledby="editTitle">
       <div class="menu-heading">
         <h2 id="editTitle">Vlastní algoritmus</h2>

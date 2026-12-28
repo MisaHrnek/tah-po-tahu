@@ -33,6 +33,8 @@ export function createCatalog(groups = sets) {
     for (const [name, algorithm] of Object.entries(group.cases)) {
       const id = group.id + "/" + name;
       if (entries.has(id)) throw Error("Duplicate case " + id);
+      const details = group.details?.[name];
+      const difficulty = details?.difficulty;
       entries.set(id, {
         id,
         group: group.id,
@@ -41,7 +43,11 @@ export function createCatalog(groups = sets) {
           group.id === "pll"
             ? name + " perm"
             : (group.label ? group.label + " " : "") + name,
-        family: group.details?.[name]?.family,
+        family: details?.family,
+        difficulty,
+        difficultyReason: details?.difficultyReason,
+        difficultyLabel:
+          group.guide?.difficultyScale?.[difficulty]?.split(" – ")[0],
         algorithm,
       });
     }

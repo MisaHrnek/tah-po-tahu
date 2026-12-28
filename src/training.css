@@ -202,6 +202,37 @@
   width: 30px;
   height: 30px;
 }
+[data-level="1"] {
+  --level-color: #57dfa1;
+}
+[data-level="2"] {
+  --level-color: #6bc8ff;
+}
+[data-level="3"] {
+  --level-color: #ffda65;
+}
+[data-level="4"] {
+  --level-color: #ff9959;
+}
+[data-level="5"] {
+  --level-color: #ff6987;
+}
+#cases button[data-level] span {
+  position: relative;
+  line-height: 1;
+  padding-bottom: 6px;
+}
+#cases button[data-level] span::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.15em;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--level-color);
+}
 /* Six columns keep all 57 cases within ten rows. */
 [data-group="oll"] #cases {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -339,6 +370,52 @@ h2 {
   background: var(--tint);
   border-color: #50643d;
 }
+#difficulty {
+  height: 42px;
+  gap: 6px;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+#difficulty strong,
+#difficulty svg,
+#difficultyLabel {
+  color: var(--level-color);
+}
+#difficulty svg {
+  width: 17px;
+}
+#difficultyDialog {
+  width: min(94vw, 430px);
+}
+#difficultyTitle {
+  font-size: 21px;
+}
+#difficultyRating {
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 14px 0 10px;
+}
+.difficulty-scale {
+  display: flex;
+  gap: 6px;
+}
+.difficulty-scale span {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  padding-block: 4px;
+  color: var(--level-color);
+  border-top: 3px solid currentColor;
+}
+#difficultyReason {
+  margin: 12px 0 0;
+  line-height: 1.55;
+}
 #edit {
   height: 42px;
   min-width: 42px;
@@ -349,6 +426,48 @@ h2 {
 #edit svg {
   color: var(--accent);
   width: 18px;
+}
+@container (max-width: 790px) {
+  .view-tools:has(#difficulty:not([hidden])) #edit span span {
+    display: none;
+  }
+}
+@container (max-width: 700px) {
+  #difficulty span {
+    display: none;
+  }
+  #difficulty {
+    padding-inline: 7px;
+  }
+}
+@container (max-width: 640px) {
+  .stage-heading:has(#difficulty:not([hidden])) #family {
+    display: none;
+  }
+}
+@container (max-width: 520px) {
+  .view-tools:has(#difficulty:not([hidden])) #edit span {
+    display: none;
+  }
+  .view-tools:has(#difficulty:not([hidden])) #edit {
+    padding: 0;
+  }
+}
+@container (max-width: 415px) {
+  .stage-heading > div:first-child {
+    flex-direction: column;
+    gap: 0;
+  }
+  #difficulty {
+    padding: 0;
+    width: 42px;
+  }
+  #difficulty svg {
+    display: none;
+  }
+  .stage-heading .view-tools {
+    gap: 2px;
+  }
 }
 @container (max-width: 670px) {
   #edit span span {
@@ -981,7 +1100,7 @@ label svg {
     padding: 2px 4px;
     gap: 2px;
   }
-  .view-tools button {
+  .view-tools button:not(#difficulty) {
     background: none;
     border-color: transparent;
   }

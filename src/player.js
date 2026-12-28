@@ -5,6 +5,7 @@ import { $ } from "./ui.js";
 const cv = $("cube"),
   ctx = cv.getContext("2d"),
   dlg = $("editor"),
+  difficultyDialog = $("difficultyDialog"),
   input = $("notation");
 const catalog = createCatalog();
 const lastCase = new Map([
@@ -40,7 +41,10 @@ function saveFlag(id, flag, value) {
 function refreshCase(id) {
   const { button, checkbox, option, practice } = caseControls.get(id);
   const item = catalog.get(id);
-  const label = item.family ? item.label + " · " + item.family : item.label;
+  const name = item.family ? item.label + " · " + item.family : item.label;
+  const label = item.difficulty
+    ? name + " · Obtížnost " + item.difficulty + "/5"
+    : name;
   button.setAttribute("aria-pressed", selecting ? practice : id === activeId);
   button.dataset.practice = String(practice);
   button.title = selecting
@@ -48,7 +52,10 @@ function refreshCase(id) {
       label
     : label + (practice ? " · K procvičení" : "");
   button.setAttribute("aria-label", button.title);
-  const optionLabel = (practice ? "⚑ " : "") + label;
+  const optionLabel =
+    (practice ? "⚑ " : "") +
+    name +
+    (item.difficulty ? " · " + item.difficulty + "/5" : "");
   if (option.textContent !== optionLabel) option.textContent = optionLabel;
   if (id === activeId) {
     $("learned").checked = checkbox.checked;
@@ -209,6 +216,16 @@ function choose(id) {
   states = frames(ts);
   $("name").textContent = item.label;
   $("family").textContent = item.family ?? "";
+  const difficulty = $("difficulty");
+  difficulty.hidden = !item.difficulty;
+  if (item.difficulty) {
+    const score = item.difficulty + "/5";
+    difficulty.dataset.level = String(item.difficulty);
+    $("difficultyScore").textContent = score;
+    difficulty.title =
+      "Obtížnost zapamatování " + score + " · Zobrazit vysvětlení";
+    difficulty.setAttribute("aria-label", difficulty.title);
+  }
   $("pickedPreview").hidden = id === CUSTOM;
   if (id !== CUSTOM) paintPreview($("pickedPreview"), states[0], item.group);
   $("pick").value = id;
@@ -229,7 +246,12 @@ function choose(id) {
 function add(item) {
   const option = new Option(item.label, item.id);
   const b = document.createElement("button");
-  b.textContent = item.name;
+  if (item.difficulty) {
+    b.dataset.level = String(item.difficulty);
+    const number = document.createElement("span");
+    number.textContent = item.name;
+    b.append(number);
+  } else b.textContent = item.name;
   if (item.id !== CUSTOM) {
     const preview = document.createElement("canvas");
     preview.setAttribute("aria-hidden", "true");
@@ -357,6 +379,18 @@ cv.onpointermove = (e) => {
   draw();
 };
 cv.onlostpointercapture = () => (drag = null);
+$("difficulty").onclick = () => {
+  const item = catalog.get(activeId);
+  if (!item.difficulty) return;
+  run(0);
+  $("difficultyTitle").textContent = item.label + " · " + item.family;
+  $("difficultyLabel").textContent =
+    item.difficultyLabel + " · " + item.difficulty + "/5";
+  $("difficultyReason").textContent = item.difficultyReason;
+  difficultyDialog.dataset.level = String(item.difficulty);
+  difficultyDialog.showModal();
+};
+$("closeDifficulty").onclick = () => difficultyDialog.close();
 $("edit").onclick = () => {
   if (selecting) selectCases(false);
   run(0);
@@ -391,6 +425,7 @@ $("load").onclick = () => {
   dlg.close();
 };
 function onKey(e) {
+  if (difficultyDialog.open) return;
   if (selecting) {
     if (e.key === "Escape" && !$("menu").open && !dlg.open) {
       selectCases(false);
@@ -440,6 +475,7 @@ export function deactivate() {
   run(0);
   drag = null;
   if (dlg.open) dlg.close();
+  if (difficultyDialog.open) difficultyDialog.close();
   canvasSize.disconnect();
   document.removeEventListener("keydown", onKey);
   document.removeEventListener("visibilitychange", onVisibilityChange);

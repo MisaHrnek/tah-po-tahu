@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import oll from "../research/oll.json" with { type: "json" };
 import { createCatalog } from "../src/catalog.js";
 import { parse } from "../src/cube.js";
 
@@ -280,7 +281,7 @@ test("Navigace a přehrávač", async (t) => {
       assert.equal(nodes.ollRemainingCount.textContent, "57");
       const [button, learned] = nodes.cases.children[26].children;
       assert.equal(button.dataset.id, "oll/27");
-      assert.equal(button.children.length, 1);
+      assert.equal(button.children[0]["aria-hidden"], "true");
       button.click();
       assert.equal(nodes.name.textContent, "OLL 27");
       assert.equal(nodes.family.textContent, "Kříž");
@@ -306,6 +307,45 @@ test("Navigace a přehrávač", async (t) => {
       assert.equal(nodes.pick.dataset.practice, "true");
       assert.equal(nodes.learned.checked, true);
       nodes.pll.click();
+    },
+  );
+
+  await t.test(
+    "Všech 57 značek i vysvětlení odpovídá obtížnosti v datech",
+    () => {
+      assert.equal(nodes.difficulty.hidden, true);
+      nodes.oll.click();
+      for (const [name, detail] of Object.entries(oll.details)) {
+        const [button] = nodes.cases.children[Number(name) - 1].children;
+        const level = String(detail.difficulty);
+        assert.match(level, /^[1-5]$/);
+        assert.equal(button.dataset.level, level);
+        button.click();
+        assert.equal(nodes.difficulty.hidden, false);
+        assert.equal(nodes.difficultyScore.textContent, level + "/5");
+        nodes.moves.children[1].click();
+        nodes.play.click();
+        nodes.difficulty.click();
+        assert.equal(running(), false);
+        assert.equal(nodes.difficultyDialog.open, true);
+        assert.equal(key("Space"), false);
+        assert.equal(nodes.difficultyDialog.dataset.level, level);
+        assert.equal(
+          nodes.difficultyReason.textContent,
+          detail.difficultyReason,
+        );
+        assert.ok(nodes.difficultyReason.textContent.trim());
+        assert.ok(
+          nodes.difficultyLabel.textContent.startsWith(
+            oll.guide.difficultyScale[level].split(" – ")[0],
+          ),
+        );
+        nodes.closeDifficulty.click();
+        assert.equal(nodes.difficultyDialog.open, false);
+        assert.equal(nodes.bar.value, 1);
+      }
+      nodes.pll.click();
+      assert.equal(nodes.difficulty.hidden, true);
     },
   );
 
@@ -383,6 +423,7 @@ test("Navigace a přehrávač", async (t) => {
       nodes.load.click();
       assert.equal(nodes.moves.children.length, 4);
       assert.equal(nodes.pick.value, "custom");
+      assert.equal(nodes.difficulty.hidden, true);
       nodes.play.click();
       frames(120);
       assert.equal(nodes.count.textContent, "Složeno · 4 / 4");
